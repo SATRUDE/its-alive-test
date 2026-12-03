@@ -57,6 +57,45 @@
     });
   }
 
+  // ---------- The referee ----------
+  // One shared referee hands out parts, so two people never get the same one
+  // until every part is taken. If it cannot be reached, we fall back to choose().
+  var ROOM = D.repo.split('/')[1];
+  function device() {
+    var d = store.get('ia-device');
+    if (!d) {
+      d = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'd-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12));
+      store.set('ia-device', d);
+    }
+    return d;
+  }
+  var DEVICE = device();
+  function call(path, body, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl && setTimeout(function () { ctl.abort(); }, ms || 5000);
+    return fetch(D.claims + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl && ctl.signal, keepalive: path === '/release' } : { signal: ctl && ctl.signal })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) { var e = new Error(j.error || r.status); e.status = r.status; throw e; } return j; }); })
+      .finally(function () { if (timer) clearTimeout(timer); });
+  }
+  function claim(name) {
+    var tries = 0;
+    function attempt() {
+      tries++;
+      return call('/claim', { room: ROOM, device: DEVICE, name: name }).then(function (j) {
+        if (IDS.indexOf(j.section) === -1) throw new Error('Unknown part');
+        return j.section;
+      }).catch(function (err) {
+        if (tries >= 3 || err.status === 400) throw err;
+        return new Promise(function (ok) { setTimeout(ok, 700 * tries); }).then(attempt);
+      });
+    }
+    return attempt();
+  }
+  function status() {
+    return call('/status?room=' + ROOM, null, 4000).then(function (j) { return { live: true, claims: true, counts: j.counts }; })
+      .catch(function () { return coverage(); });
+  }
+
   function choose(name, cov, avoid) {
     var pool = IDS.filter(function (id) { return avoid.indexOf(id) === -1; });
     if (!pool.length) pool = IDS.slice();
@@ -72,9 +111,9 @@
     $('status').innerHTML = D.sections.map(function (s) {
       var n = cov && cov.live ? cov.counts[s.id] : null;
       var cls = (n === 0 ? 'empty' : '') + (s.id === mine ? ' mine' : '');
-      return '<li class="' + cls + '"><span>' + s.name + '</span><span>' + (n === null ? '?' : n === 0 ? 'empty' : n) + '</span></li>';
+      return '<li class="' + cls + '"><span>' + s.name + '</span><span>' + (n === null ? '?' : n === 0 ? (cov.claims ? 'free' : 'empty') : n) + '</span></li>';
     }).join('');
-    $('statusNote').textContent = cov && cov.live ? 'Built or in review, updated every 30 seconds' : 'Could not reach GitHub, picking by name';
+    $('statusNote').textContent = cov && cov.claims ? 'People on each part, live' : cov && cov.live ? 'Built or in review' : 'Could not reach GitHub';
   }
 
   function pageName(s) {
@@ -101,7 +140,7 @@
     $('result').hidden = false;
     $('joinForm').hidden = true;
     $('intro').hidden = true; $('introLead').hidden = true;
-    coverage().then(function (c) { renderStatus(c, id); });
+    status().then(function (c) { renderStatus(c, id); });
     if (download) return save();
     $('fileName').textContent = 'your file';
   }
@@ -121,12 +160,17 @@
     if (!name) return;
     $('go').disabled = true;
     $('go').textContent = 'Finding you a part…';
-    var saved = store.get('ia-assignment');
-    var ready = saved && saved.name.toLowerCase() === name.toLowerCase() && IDS.indexOf(saved.id) !== -1
-      ? Promise.resolve(saved.id)
-      : coverage().then(function (c) { return choose(name, c, []); }).catch(function () { return choose(name, null, []); });
-    ready.then(function (id) {
-      store.set('ia-assignment', { name: name, id: id, avoid: (saved && saved.name.toLowerCase() === name.toLowerCase() && saved.avoid) || [] });
+    $('joinNote').hidden = true;
+    var started = Date.now();
+    claim(name).catch(function (err) {
+      // The referee could not be reached: pick from what GitHub shows, so nobody is stuck.
+      console.warn('Referee unavailable, picking locally:', err);
+      return coverage().then(function (c) { return choose(name, c, []); }).catch(function () { return choose(name, null, []); });
+    }).then(function (id) {
+      // A short pause so the moment registers, even when the referee is instant.
+      return new Promise(function (ok) { setTimeout(function () { ok(id); }, Math.max(0, 900 - (Date.now() - started))); });
+    }).then(function (id) {
+      store.set('ia-assignment', { name: name, id: id });
       give(id, name, true);
       $('go').disabled = false;
       $('go').textContent = 'Give me a part';
@@ -135,17 +179,9 @@
 
   $('again').addEventListener('click', save);
 
-  $('different').addEventListener('click', function () {
-    var saved = store.get('ia-assignment') || { name: current.name, avoid: [] };
-    var avoid = (saved.avoid || []).concat(current.id);
-    if (avoid.length >= IDS.length) avoid = [current.id];
-    coverage().then(function (c) { return choose(current.name + avoid.length, c, avoid); }).then(function (id) {
-      store.set('ia-assignment', { name: current.name, id: id, avoid: avoid });
-      give(id, current.name, true);
-    });
-  });
-
   $('back').addEventListener('click', function () {
+    // Going back gives the part up, so it goes back in the pool.
+    call('/release', { room: ROOM, device: DEVICE }).catch(function () {});
     store.set('ia-assignment', null);
     $('result').hidden = true;
     $('joinForm').hidden = false;
@@ -153,7 +189,7 @@
     $('name').value = '';
     window.scrollTo(0, 0);
     $('name').focus();
-    coverage().then(function (c) { renderStatus(c, null); });
+    status().then(function (c) { renderStatus(c, null); });
   });
 
   // Coming back: show the same part again, without downloading.
@@ -161,7 +197,12 @@
   if (back && back.name && IDS.indexOf(back.id) !== -1) {
     $('name').value = back.name;
     give(back.id, back.name, false);
+    // Check with the referee: the room may have been cleared since (before a session, say).
+    claim(back.name).then(function (id) {
+      if (id !== back.id) { store.set('ia-assignment', { name: back.name, id: id }); give(id, back.name, false); }
+    }).catch(function () {});
   } else {
-    coverage().then(function (c) { renderStatus(c, null); });
+    status().then(function (c) { renderStatus(c, null); });
   }
+  setInterval(function () { if (!document.hidden) status().then(function (c) { renderStatus(c, current && !$('result').hidden ? current.id : null); }); }, 10000);
 })();

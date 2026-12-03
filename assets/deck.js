@@ -6,6 +6,8 @@
 (function () {
   var DECK = {
     repo: 'SATRUDE/its-alive-test',
+    // The referee that hands out parts, one at a time (claims/worker.js).
+    claims: 'https://its-alive-claims.markdiffey.workers.dev',
     site: 'https://satrude.github.io/its-alive-test/',
     uploadUrl: 'https://github.com/SATRUDE/its-alive-test/upload/main/uploads',
 

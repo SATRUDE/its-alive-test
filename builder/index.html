@@ -29,6 +29,7 @@
         <input class="ia-input ia-input-lg" id="name" name="name" autocomplete="given-name" placeholder="e.g. Mary" maxlength="40" required>
       </div>
       <button class="ia-btn ia-btn-primary ia-btn-lg ia-btn-block" type="submit" id="go">Give me a part</button>
+      <p class="ia-hint" id="joinNote" hidden></p>
     </form>
 
     <section class="ia-result" id="result" hidden aria-live="polite">
@@ -54,13 +55,10 @@
         <p class="ia-foot">A robot checks your file in about 30 seconds. If it passes, it merges it and your part comes alive on the site a minute later.</p>
       </div>
 
-      <div class="ia-row">
-        <button class="ia-link" type="button" id="different">Give me a different one</button>
-      </div>
     </section>
 
     <section class="ia-card" aria-labelledby="statusTitle">
-      <div class="ia-row"><h2 class="ia-card-title" id="statusTitle">Parts so far</h2><span class="ia-hint" id="statusNote">Checking GitHub…</span></div>
+      <div class="ia-row"><h2 class="ia-card-title" id="statusTitle">Parts so far</h2><span class="ia-hint" id="statusNote">Checking…</span></div>
       <ul class="ia-status" id="status"></ul>
     </section>
   </main>
