@@ -33,16 +33,26 @@
     return t.content;
   }
 
+  // Empty sections: the real section, with its real copy and layout, as a plain grey wireframe.
+  var SPLIT = { nav: 1, hero: 1, footer: 1, 'map-and-hours': 1, 'contact-form': 1, basket: 1, 'lightning-calculator': 1 };
+  var wires = {};
   function placeholder(id) {
-    var s = info(id);
-    var links = (id === 'nav' || id === 'footer')
-      ? '<nav class="ia-slab-pages" aria-label="Pages">' + D.pages.map(function (p) { return '<a href="' + pageUrl(p.id) + '"' + (p.id === page ? ' aria-current="page"' : '') + '>' + esc(p.name) + '</a>'; }).join('') + '</nav>'
-      : '';
-    return '<div class="ia-slab ia-slab-' + id + '" style="--h:' + s.height + 'px">' +
-      (id === 'nav' ? '<p class="ia-slab-brand">' + esc(D.brand.name) + '</p>' : '') +
-      '<span class="ia-tag">' + esc(s.name) + '</span>' +
-      '<p class="ia-slab-title">This part is still on the slab.</p>' +
-      '<p class="ia-slab-text">' + esc(s.about) + ' <a href="' + BASE + 'builder/">Build it</a></p>' + links + '</div>';
+    if (!wires[id]) {
+      var m = window.Maker.make({
+        section: id, author: 'wireframe', name: '',
+        bg: '#ffffff', text: '#52525b', accent: '#e4e4e7',
+        headFont: 'Inter', bodyFont: 'Inter',
+        layout: SPLIT[id] ? 'split' : 'stacked', corners: 6, spacing: 100, size: 100
+      });
+      wires[id] = '<div class="ia-wire"><style>' + m.css + '</style>' + m.html + '</div>';
+    }
+    var t = document.createElement('div');
+    t.appendChild(clean(wires[id]));
+    return t.innerHTML;
+  }
+  function wireBadge(id) {
+    return '<span>' + esc(info(id).name) + '</span><span class="ia-count">Not built yet</span>' +
+      '<a href="' + BASE + 'builder/">Build it</a>';
   }
 
   function badge(id, entries, i) {
@@ -61,7 +71,8 @@
     if (!entries.length) {
       slot.classList.add('is-empty');
       part.innerHTML = placeholder(id);
-      b.hidden = true;
+      b.innerHTML = wireBadge(id);
+      b.hidden = false;
       return Promise.resolve();
     }
     if (shown[id] === undefined || shown[id] >= entries.length) shown[id] = entries.length - 1;
@@ -75,7 +86,9 @@
       b.hidden = false;
     }).catch(function () {
       delete files[url];
+      slot.classList.add('is-empty');
       part.innerHTML = placeholder(id);
+      b.innerHTML = wireBadge(id);
     });
   }
 
