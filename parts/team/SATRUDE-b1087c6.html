@@ -1,0 +1,246 @@
+<!-- its-alive:meta {"section":"team","author":"SATRUDE","name":"Edd","sha":"b1087c65ef14da50936f4bb9388bd0616c129ea4","merged":"2026-12-03T14:15:47.001Z"} -->
+<!-- It's alive! Section: Team (team) | Built by: Edd | Saved: 2026-12-03 14:15 UTC -->
+<style>
+@import "https://fonts.googleapis.com/css2?family=Syne:wght@400;700&family=Comic+Neue:wght@400;700&display=swap";
+
+/* Every rule starts with .c-team[data-author="SATRUDE"], so it only styles this one section. */
+
+/* Your colours, fonts and sizes */
+.c-team[data-author="SATRUDE"] {
+  --bg: #1c1508;
+  --text: #f7f8f2;
+  --accent: #7c0ed8;
+  --on-accent: #ffffff;
+  --muted: color-mix(in srgb, var(--text) 68%, var(--bg));
+  --card: color-mix(in srgb, var(--text) 7%, var(--bg));
+  --head-font: 'Syne', sans-serif;
+  --body-font: 'Comic Neue', cursive;
+  --radius: 34px;
+  --space: 0.85;
+  --size: 1.3;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: calc(16px * var(--size));
+  line-height: 1.5;
+}
+.c-team[data-author="SATRUDE"] *,
+.c-team[data-author="SATRUDE"] *::before,
+.c-team[data-author="SATRUDE"] *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+.c-team[data-author="SATRUDE"] .title,
+.c-team[data-author="SATRUDE"] h1,
+.c-team[data-author="SATRUDE"] h2,
+.c-team[data-author="SATRUDE"] h3 {
+  font-family: var(--head-font);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.c-team[data-author="SATRUDE"] .wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: calc(32px * var(--space));
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(64px * var(--space)) calc(24px + 16px * var(--space));
+}
+.c-team[data-author="SATRUDE"] .head {
+  display: grid;
+  gap: .7em;
+  align-content: start;
+}
+.c-team[data-author="SATRUDE"] .kicker {
+  font-size: .8em;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.c-team[data-author="SATRUDE"] .title {
+  font-size: clamp(1.9em, 5cqi, 3.2em);
+}
+.c-team[data-author="SATRUDE"] .lede {
+  color: var(--muted);
+  font-size: 1.1em;
+  max-width: 36em;
+}
+.c-team[data-author="SATRUDE"] .items {
+  display: grid;
+  gap: calc(16px * var(--space));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+}
+.c-team[data-author="SATRUDE"] .item {
+  background: var(--card);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: calc(22px * var(--space));
+}
+.c-team[data-author="SATRUDE"] .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: .75em 1.3em;
+  border-radius: calc(var(--radius) * .7);
+}
+.c-team[data-author="SATRUDE"] .btn.ghost {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* Layout: full-bleed */
+.c-team[data-author="SATRUDE"] .wrap {
+  max-width: none;
+  padding: 0;
+  gap: 0;
+}
+.c-team[data-author="SATRUDE"] .head {
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: calc(56px * var(--space)) calc(24px + 16px * var(--space));
+}
+.c-team[data-author="SATRUDE"] .head .kicker,
+.c-team[data-author="SATRUDE"] .head .lede,
+.c-team[data-author="SATRUDE"] .head .small,
+.c-team[data-author="SATRUDE"] .head a {
+  color: inherit;
+}
+.c-team[data-author="SATRUDE"] .head .btn {
+  background: var(--on-accent);
+  color: var(--accent);
+}
+.c-team[data-author="SATRUDE"] .head .btn.ghost {
+  background: transparent;
+  color: inherit;
+}
+.c-team[data-author="SATRUDE"] .title {
+  font-size: clamp(2.6em, 8cqi, 6em);
+  line-height: .92;
+  text-transform: uppercase;
+}
+.c-team[data-author="SATRUDE"] .body {
+  padding: calc(40px * var(--space)) calc(24px + 16px * var(--space));
+}
+
+/* People */
+.c-team[data-author="SATRUDE"] .avatar {
+  display: grid;
+  place-items: center;
+  width: 3.4em;
+  height: 3.4em;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--head-font);
+  font-size: 1.2em;
+  margin-bottom: .6em;
+}
+.c-team[data-author="SATRUDE"] .name {
+  font-family: var(--head-font);
+  font-size: 1.25em;
+}
+.c-team[data-author="SATRUDE"] .role {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: .9em;
+  margin-top: .2em;
+}
+.c-team[data-author="SATRUDE"] .line {
+  color: var(--muted);
+  margin-top: .5em;
+}
+
+/* Outline */
+.c-team[data-author="SATRUDE"] .item,
+.c-team[data-author="SATRUDE"] .btn {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+/* Tilt */
+.c-team[data-author="SATRUDE"] .title {
+  rotate: -2deg;
+}
+.c-team[data-author="SATRUDE"] .item:nth-child(odd) {
+  rotate: -2.5deg;
+}
+.c-team[data-author="SATRUDE"] .item:nth-child(even) {
+  rotate: 2deg;
+}
+.c-team[data-author="SATRUDE"] .btn {
+  rotate: 3deg;
+}
+
+/* Small screens */
+@container (max-width: 640px) {
+  .c-team[data-author="SATRUDE"] .head {
+    padding-inline: calc(16px + 8px * var(--space));
+  }
+  .c-team[data-author="SATRUDE"] .body {
+    padding-inline: calc(16px + 8px * var(--space));
+  }
+}
+</style>
+<section
+  class="c-team"
+  data-author="SATRUDE"
+  data-name="Edd"
+  data-section="team"
+  data-heading-font="Syne"
+  data-body-font="Comic Neue"
+  data-background="#1c1508"
+  data-text="#f7f8f2"
+  data-accent="#7c0ed8"
+  data-layout="full-bleed"
+  data-corners="34px"
+  data-spacing="85%"
+  data-text-size="130%"
+  data-effects="outline tilt">
+  <div class="wrap">
+    <header class="head">
+      <p class="kicker">The team</p>
+      <h2 class="title">Meet the night shift</h2>
+      <p class="lede">Four people, one lab, no sleep.</p>
+    </header>
+    <div class="body">
+      <div class="items">
+        <article class="item">
+          <span class="avatar" aria-hidden="true">VF</span>
+          <h3 class="name">Victor Frankenstein</h3>
+          <p class="role">Founder and chief stitcher</p>
+          <p class="line">Studied in Ingolstadt. Never looked back. Should have.</p>
+        </article>
+        <article class="item">
+          <span class="avatar" aria-hidden="true">EL</span>
+          <h3 class="name">Elizabeth Lavenza</h3>
+          <p class="role">Head of operations</p>
+          <p class="line">Keeps the lights on, and off, on cue.</p>
+        </article>
+        <article class="item">
+          <span class="avatar" aria-hidden="true">HC</span>
+          <h3 class="name">Henry Clerval</h3>
+          <p class="role">Customer happiness</p>
+          <p class="line">Answers every letter. Even the angry ones.</p>
+        </article>
+        <article class="item">
+          <span class="avatar" aria-hidden="true">I</span>
+          <h3 class="name">Igor</h3>
+          <p class="role">Assistant</p>
+          <p class="line">Yes, master. (His words, not ours.)</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
