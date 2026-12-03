@@ -157,5 +157,6 @@ body.ia { background: var(--ia-page); color: var(--ia-fg); font: 14px/1.5 var(--
 .ia-status li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--ia-border); border-radius: var(--ia-radius); background: var(--ia-bg); font-size: 13px; }
 .ia-status li span:last-child { font-family: var(--ia-mono); color: var(--ia-muted); }
 .ia-status li.empty span:last-child { color: var(--ia-warn); }
+.ia-status li span:last-child:has(.ia-tick) { display: inline-flex; align-items: center; color: var(--ia-fg); }
 .ia-status li.mine { border-color: var(--ia-primary); box-shadow: inset 0 0 0 1px var(--ia-primary); }
 @media (max-width: 480px) { .ia-join-form { grid-template-columns: 1fr; } }

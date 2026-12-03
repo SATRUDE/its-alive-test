@@ -107,11 +107,12 @@
   }
 
   // ---------- Page ----------
+  var TICK = '<svg class="ia-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Taken"><path d="M20 6 9 17l-5-5"/></svg>';
   function renderStatus(cov, mine) {
     $('status').innerHTML = D.sections.map(function (s) {
       var n = cov && cov.live ? cov.counts[s.id] : null;
       var cls = (n === 0 ? 'empty' : '') + (s.id === mine ? ' mine' : '');
-      return '<li class="' + cls + '"><span>' + s.name + '</span><span>' + (n === null ? '?' : n === 0 ? (cov.claims ? 'free' : 'empty') : n) + '</span></li>';
+      return '<li class="' + cls + '"><span>' + s.name + '</span><span>' + (n === null ? '?' : n === 0 ? (cov.claims ? 'free' : 'empty') : TICK) + '</span></li>';
     }).join('');
     $('statusNote').textContent = cov && cov.claims ? 'People on each part, live' : cov && cov.live ? 'Built or in review' : 'Could not reach GitHub';
   }
