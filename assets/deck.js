@@ -5,9 +5,9 @@
 */
 (function () {
   var DECK = {
-    repo: 'SATRUDE/its-alive',
-    site: 'https://satrude.github.io/its-alive/',
-    uploadUrl: 'https://github.com/SATRUDE/its-alive/upload/main/uploads',
+    repo: 'SATRUDE/its-alive-test',
+    site: 'https://satrude.github.io/its-alive-test/',
+    uploadUrl: 'https://github.com/SATRUDE/its-alive-test/upload/main/uploads',
 
     brand: {
       name: 'Frankenstein & Co.',
