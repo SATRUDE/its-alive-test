@@ -1,0 +1,1949 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightning calculator | It's alive! editor</title>
+<style id="ia-editor-css">
+/* Editor and join page styles: shadcn/ui look, zinc palette. All classes start with ia- so they never meet a section's own styles. */
+:root {
+  --ia-bg: #ffffff;
+  --ia-page: #fafafa;
+  --ia-fg: #09090b;
+  --ia-muted: #71717a;
+  --ia-subtle: #f4f4f5;
+  --ia-border: #e4e4e7;
+  --ia-ring: #a1a1aa;
+  --ia-primary: #18181b;
+  --ia-primary-fg: #fafafa;
+  --ia-ok: #15803d;
+  --ia-warn: #b45309;
+  --ia-radius: 6px;
+  --ia-font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ia-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+.ia [hidden] { display: none !important; }
+html, body { margin: 0; }
+body.ia { background: var(--ia-page); color: var(--ia-fg); font: 14px/1.5 var(--ia-font); -webkit-font-smoothing: antialiased; }
+:where(.ia) :where(button, input, select) { font: inherit; color: inherit; }
+.ia code { font-family: var(--ia-mono); font-size: .9em; background: var(--ia-subtle); border-radius: 4px; padding: .1em .35em; }
+
+/* Top bar */
+.ia-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; justify-content: space-between; padding: 10px 20px; background: rgb(255 255 255 / .9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ia-border); }
+.ia-logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: inherit; text-decoration: none; white-space: nowrap; }
+.ia-logo-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--ia-radius); background: var(--ia-primary); color: #facc15; font-size: 14px; }
+.ia-building { margin: 0; font-size: 14px; color: var(--ia-muted); text-align: right; }
+.ia-building strong { color: var(--ia-fg); }
+
+/* Editor layout */
+.ia-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
+.ia-panel { position: sticky; top: 51px; height: calc(100vh - 51px); overflow: auto; padding: 16px; display: grid; gap: 12px; align-content: start; border-right: 1px solid var(--ia-border); background: var(--ia-page); }
+.ia-card { background: var(--ia-bg); border: 1px solid var(--ia-border); border-radius: calc(var(--ia-radius) + 2px); padding: 16px; display: grid; gap: 14px; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+.ia-card-title { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.ia-field { display: grid; gap: 6px; }
+.ia-label { font-size: 13px; font-weight: 500; }
+.ia-hint { margin: 0; font-size: 12.5px; color: var(--ia-muted); }
+.ia-hint.ok { color: var(--ia-ok); }
+.ia-hint.warn { color: var(--ia-warn); }
+
+.ia-input, .ia-select { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--ia-border); border-radius: var(--ia-radius); background: var(--ia-bg); box-shadow: 0 1px 2px rgb(0 0 0 / .04); outline: none; }
+.ia-input:focus-visible, .ia-select:focus-visible { border-color: var(--ia-ring); box-shadow: 0 0 0 3px rgb(161 161 170 / .35); }
+.ia-input-lg { height: 44px; font-size: 16px; }
+.ia-select { appearance: none; -webkit-appearance: none; padding-right: 32px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #71717a 50%), linear-gradient(135deg, #71717a 50%, transparent 50%);
+  background-position: calc(100% - 16px) 15px, calc(100% - 11.5px) 15px; background-size: 4.5px 4.5px; background-repeat: no-repeat; }
+
+/* Colour pickers: swatch plus hex */
+.ia-colours { display: grid; gap: 8px; }
+.ia-colour { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 6px; border: 1px solid var(--ia-border); border-radius: var(--ia-radius); cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+.ia-colour:focus-within { border-color: var(--ia-ring); box-shadow: 0 0 0 3px rgb(161 161 170 / .35); }
+.ia-swatch { position: relative; width: 28px; height: 28px; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); flex: none; }
+.ia-swatch input { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); border: 0; padding: 0; cursor: pointer; opacity: 0; }
+.ia-colour-name { flex: 1; font-size: 13px; font-weight: 500; }
+.ia-colour-hex { font-family: var(--ia-mono); font-size: 12.5px; color: var(--ia-muted); text-transform: uppercase; padding-right: 6px; }
+
+/* Segmented control and tabs */
+.ia-segmented, .ia-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; background: var(--ia-subtle); border-radius: calc(var(--ia-radius) + 2px); }
+.ia-segmented button, .ia-tabs button { height: 30px; padding: 0 8px; border: 0; border-radius: calc(var(--ia-radius) - 1px); background: transparent; color: var(--ia-muted); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.ia-segmented button[aria-checked="true"], .ia-tabs button[aria-checked="true"], .ia-tabs button[aria-selected="true"] { background: var(--ia-bg); color: var(--ia-fg); box-shadow: 0 1px 3px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .06); }
+.ia-segmented button:focus-visible, .ia-tabs button:focus-visible { outline: 2px solid var(--ia-ring); outline-offset: 1px; }
+
+/* Sliders: dark track, white thumb */
+.ia-slider-field { display: grid; gap: 10px; }
+.ia-slider-top { display: flex; justify-content: space-between; align-items: center; }
+.ia-value { font-family: var(--ia-mono); font-size: 12px; color: var(--ia-muted); }
+.ia-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; margin: 0; cursor: pointer; --pct: 50%; }
+.ia-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--ia-primary) var(--pct), var(--ia-subtle) var(--pct)); }
+.ia-slider::-moz-range-track { height: 6px; border-radius: 999px; background: var(--ia-subtle); }
+.ia-slider::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--ia-primary); }
+.ia-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: #fff; border: 2px solid var(--ia-primary); box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+.ia-slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid var(--ia-primary); }
+.ia-slider:focus-visible { outline: none; }
+.ia-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgb(161 161 170 / .45); }
+
+/* Switches */
+.ia-switches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.ia-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+.ia-switch { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 999px; background: #e4e4e7; cursor: pointer; transition: background .15s; }
+.ia-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: translate .15s; }
+.ia-switch:checked { background: var(--ia-primary); }
+.ia-switch:checked::after { translate: 16px 0; }
+.ia-switch:focus-visible { outline: 2px solid var(--ia-ring); outline-offset: 2px; }
+
+/* Buttons */
+.ia-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: var(--ia-radius); border: 1px solid transparent; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background .15s, opacity .15s; }
+.ia-btn:focus-visible { outline: 2px solid var(--ia-ring); outline-offset: 2px; }
+.ia-btn-primary { background: var(--ia-primary); color: var(--ia-primary-fg); }
+.ia-btn-primary:hover { background: #27272a; }
+.ia-btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+.ia-btn-outline { background: var(--ia-bg); border-color: var(--ia-border); color: var(--ia-fg); box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+.ia-btn-outline:hover { background: var(--ia-subtle); }
+.ia-btn-ghost { background: transparent; color: var(--ia-fg); }
+.ia-btn-ghost:hover { background: var(--ia-subtle); }
+.ia-back { justify-self: start; align-self: flex-start; margin-left: -12px; }
+.ia-btn-block { width: 100%; }
+.ia-btn-lg { height: 44px; font-size: 15px; }
+.ia-btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.ia-link { background: none; border: 0; padding: 0; color: var(--ia-muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ia-link:hover { color: var(--ia-fg); }
+.ia-actions { display: grid; gap: 8px; padding-bottom: 8px; }
+
+/* Stage */
+.ia-stage { min-width: 0; padding: 16px 20px 32px; display: grid; gap: 12px; align-content: start; }
+.ia-stage-bar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ia-stage-bar .ia-tabs { min-width: 200px; }
+.ia-canvas { border: 1px solid var(--ia-border); border-radius: calc(var(--ia-radius) + 2px); background: var(--ia-subtle) radial-gradient(#d4d4d8 1px, transparent 1px) 0 0 / 16px 16px; padding: 24px; overflow: auto; }
+.ia-frame { margin: 0 auto; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .1), 0 8px 24px -8px rgb(0 0 0 / .15); width: 100%; transition: max-width .25s; }
+.ia-frame.mobile { max-width: 390px; }
+.ia-slot { container-type: inline-size; contain: layout paint; isolation: isolate; }
+.ia-code { border: 1px solid var(--ia-border); border-radius: calc(var(--ia-radius) + 2px); background: var(--ia-bg); padding: 16px; display: grid; gap: 12px; }
+.ia-code pre { margin: 0; max-height: 70vh; overflow: auto; background: #18181b; color: #e4e4e7; border-radius: var(--ia-radius); padding: 16px; font: 12.5px/1.6 var(--ia-mono); white-space: pre-wrap; word-break: break-word; }
+.ia-code pre code { background: none; padding: 0; color: inherit; }
+
+/* Dialog */
+.ia-dialog { width: min(560px, calc(100vw - 32px)); border: 1px solid var(--ia-border); border-radius: 10px; padding: 24px; box-shadow: 0 20px 50px -12px rgb(0 0 0 / .35); color: var(--ia-fg); }
+.ia-dialog::backdrop { background: rgb(9 9 11 / .55); }
+.ia-dialog-title { margin: 0 32px 4px 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.ia-dialog-sub { margin: 0 0 16px; color: var(--ia-muted); }
+.ia-close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: var(--ia-radius); background: transparent; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ia-muted); }
+.ia-close:hover { background: var(--ia-subtle); color: var(--ia-fg); }
+
+/* Numbered steps */
+.ia-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.ia-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; }
+.ia-steps p { margin: 2px 0 8px; color: var(--ia-muted); }
+.ia-step-num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ia-primary); color: var(--ia-primary-fg); font-size: 13px; font-weight: 600; }
+.ia-foot { margin: 16px 0 0; padding: 12px; border-radius: var(--ia-radius); background: var(--ia-subtle); color: #3f3f46; font-size: 13px; }
+
+@media (max-width: 860px) {
+  .ia-layout { grid-template-columns: 1fr; }
+  .ia-stage { order: -1; position: sticky; top: 51px; z-index: 10; background: var(--ia-page); padding: 12px 16px; border-bottom: 1px solid var(--ia-border); }
+  .ia-canvas { max-height: 42vh; padding: 12px; }
+  .ia-code pre { max-height: 32vh; }
+  .ia-panel { position: static; height: auto; border-right: 0; padding: 16px; }
+  .ia-top { padding: 10px 16px; }
+  .ia-building { font-size: 13px; }
+  .ia-logo-text { display: none; }
+  #widths { display: none; }
+}
+
+/* ---------- Join page ---------- */
+.ia-join { max-width: 620px; margin: 0 auto; padding: 48px 16px 64px; display: grid; gap: 20px; }
+.ia-join h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; letter-spacing: -.03em; }
+.ia-join .ia-lead { margin: 0; color: var(--ia-muted); font-size: 16px; }
+.ia-join-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.ia-join-form .ia-field { grid-column: 1 / -1; }
+.ia-result { display: grid; gap: 20px; }
+.ia-assigned { padding: 24px; border-radius: 10px; background: var(--ia-primary); color: var(--ia-primary-fg); display: grid; gap: 6px; }
+.ia-assigned-label { margin: 0; font-size: 13px; color: #a1a1aa; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.ia-assigned-name { margin: 0; font-size: clamp(30px, 7vw, 44px); line-height: 1.05; letter-spacing: -.03em; font-weight: 700; }
+.ia-assigned-about { margin: 0; color: #d4d4d8; font-size: 15px; }
+.ia-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.ia-status { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ia-status li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--ia-border); border-radius: var(--ia-radius); background: var(--ia-bg); font-size: 13px; }
+.ia-status li span:last-child { font-family: var(--ia-mono); color: var(--ia-muted); }
+.ia-status li.empty span:last-child { color: var(--ia-warn); }
+.ia-status li span:last-child:has(.ia-tick) { display: inline-flex; align-items: center; color: var(--ia-fg); }
+.ia-status li.mine { border-color: var(--ia-primary); box-shadow: inset 0 0 0 1px var(--ia-primary); }
+@media (max-width: 480px) { .ia-join-form { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="ia">
+<!-- Open this file in a web browser to edit your section, then press Save.
+     Only the part between the two its-alive:part comments goes on the website. -->
+<!-- its-alive:part start -->
+<!-- It's alive! Section: Lightning calculator (lightning-calculator) | Built by: Mary | Saved: 2026-12-03 11:31 UTC -->
+<style>
+@import "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=IBM+Plex+Mono:wght@400;700&display=swap";
+
+/* Every rule starts with .c-lightning-calculator[data-author="you"], so it only styles this one section. */
+
+/* Your colours, fonts and sizes */
+.c-lightning-calculator[data-author="you"] {
+  --bg: #d0ecde;
+  --text: #17311b;
+  --accent: #e99c4e;
+  --on-accent: #111111;
+  --muted: color-mix(in srgb, var(--text) 68%, var(--bg));
+  --card: color-mix(in srgb, var(--text) 7%, var(--bg));
+  --head-font: 'Playfair Display', serif;
+  --body-font: 'IBM Plex Mono', monospace;
+  --radius: 28px;
+  --space: 1;
+  --size: 1.1;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: calc(16px * var(--size));
+  line-height: 1.5;
+}
+.c-lightning-calculator[data-author="you"] *,
+.c-lightning-calculator[data-author="you"] *::before,
+.c-lightning-calculator[data-author="you"] *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+.c-lightning-calculator[data-author="you"] .title,
+.c-lightning-calculator[data-author="you"] h1,
+.c-lightning-calculator[data-author="you"] h2,
+.c-lightning-calculator[data-author="you"] h3 {
+  font-family: var(--head-font);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.c-lightning-calculator[data-author="you"] .wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: calc(32px * var(--space));
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(64px * var(--space)) calc(24px + 16px * var(--space));
+}
+.c-lightning-calculator[data-author="you"] .head {
+  display: grid;
+  gap: .7em;
+  align-content: start;
+}
+.c-lightning-calculator[data-author="you"] .kicker {
+  font-size: .8em;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.c-lightning-calculator[data-author="you"] .title {
+  font-size: clamp(1.9em, 5cqi, 3.2em);
+}
+.c-lightning-calculator[data-author="you"] .lede {
+  color: var(--muted);
+  font-size: 1.1em;
+  max-width: 36em;
+}
+.c-lightning-calculator[data-author="you"] .items {
+  display: grid;
+  gap: calc(16px * var(--space));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+}
+.c-lightning-calculator[data-author="you"] .item {
+  background: var(--card);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: calc(22px * var(--space));
+}
+.c-lightning-calculator[data-author="you"] .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: .75em 1.3em;
+  border-radius: calc(var(--radius) * .7);
+}
+.c-lightning-calculator[data-author="you"] .btn.ghost {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* Layout: off-grid */
+.c-lightning-calculator[data-author="you"] .wrap {
+  max-width: 1240px;
+  padding-bottom: calc(96px * var(--space));
+}
+.c-lightning-calculator[data-author="you"] .head {
+  margin-left: 6cqi;
+  max-width: 34em;
+}
+.c-lightning-calculator[data-author="you"] .title {
+  font-size: clamp(2.4em, 7cqi, 4.8em);
+  margin-left: -.06em;
+}
+.c-lightning-calculator[data-author="you"] .body {
+  position: relative;
+  isolation: isolate;
+}
+.c-lightning-calculator[data-author="you"] .body::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 8% -3% -6% 28%;
+  background: var(--accent);
+  opacity: .22;
+  border-radius: 42% 58% 61% 39% / 45% 40% 60% 55%;
+}
+.c-lightning-calculator[data-author="you"] .items {
+  align-items: start;
+  margin-bottom: 2.6em;
+}
+.c-lightning-calculator[data-author="you"] .item:nth-child(3n+1) {
+  translate: 0 1.6em;
+}
+.c-lightning-calculator[data-author="you"] .item:nth-child(3n+2) {
+  translate: 1.2em -1em;
+}
+.c-lightning-calculator[data-author="you"] .item:nth-child(3n) {
+  translate: -.6em 2.6em;
+}
+
+/* Calculator */
+.c-lightning-calculator[data-author="you"] .field {
+  display: grid;
+  gap: .4em;
+  font-size: .9em;
+  font-weight: 700;
+}
+.c-lightning-calculator[data-author="you"] input,
+.c-lightning-calculator[data-author="you"] select,
+.c-lightning-calculator[data-author="you"] textarea {
+  font: inherit;
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--text) 30%, transparent);
+  border-radius: calc(var(--radius) * .6);
+  padding: .65em .8em;
+  width: 100%;
+}
+.c-lightning-calculator[data-author="you"] .form {
+  display: grid;
+  gap: 1em;
+  align-content: start;
+}
+.c-lightning-calculator[data-author="you"] .result {
+  display: grid;
+  gap: .5em;
+  align-content: start;
+  justify-items: start;
+}
+.c-lightning-calculator[data-author="you"] .result-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-size: .8em;
+  color: var(--muted);
+}
+.c-lightning-calculator[data-author="you"] .result-value {
+  font-family: var(--head-font);
+  font-size: 3.4em;
+  line-height: 1;
+  color: var(--accent);
+}
+.c-lightning-calculator[data-author="you"] .line {
+  color: var(--muted);
+}
+
+/* Shadow */
+.c-lightning-calculator[data-author="you"] .item,
+.c-lightning-calculator[data-author="you"] .btn {
+  box-shadow: 0 1px 2px rgb(0 0 0 / .14), 0 14px 32px -10px color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+/* Grain */
+.c-lightning-calculator[data-author="you"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: .55;
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 45%, transparent) .7px, transparent 1px), radial-gradient(color-mix(in srgb, var(--bg) 70%, transparent) .7px, transparent 1px);
+  background-size: 3px 3px, 5px 5px;
+  background-position: 0 0, 1px 2px;
+}
+
+/* Wobble (gentle, and off for people who prefer less motion) */
+@keyframes lightning-calculator-you-wobble {
+  0%, 100% { transform: rotate(-1.2deg) translateY(0); }
+  50% { transform: rotate(1.2deg) translateY(-3px); }
+}
+.c-lightning-calculator[data-author="you"] .item,
+.c-lightning-calculator[data-author="you"] .title,
+.c-lightning-calculator[data-author="you"] .brand {
+  animation: lightning-calculator-you-wobble 2.8s ease-in-out infinite;
+}
+.c-lightning-calculator[data-author="you"] .item:nth-child(even) {
+  animation-delay: -1.4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-lightning-calculator[data-author="you"] * {
+    animation: none !important;
+  }
+}
+
+/* Small screens */
+@container (max-width: 640px) {
+  .c-lightning-calculator[data-author="you"] .wrap {
+    padding-inline: calc(16px + 8px * var(--space));
+  }
+  .c-lightning-calculator[data-author="you"] .items > .item:nth-child(n) {
+    translate: none;
+  }
+}
+</style>
+<section
+  class="c-lightning-calculator"
+  data-author="you"
+  data-name="Mary"
+  data-section="lightning-calculator"
+  data-heading-font="Playfair Display"
+  data-body-font="IBM Plex Mono"
+  data-background="#d0ecde"
+  data-text="#17311b"
+  data-accent="#e99c4e"
+  data-layout="off-grid"
+  data-corners="28px"
+  data-spacing="100%"
+  data-text-size="110%"
+  data-effects="shadow grain wobble">
+  <div class="wrap">
+    <header class="head">
+      <p class="kicker">Calculator</p>
+      <h2 class="title">How much lightning do you need?</h2>
+      <p class="lede">Tell us about your creature. We will do the maths, then the thunder.</p>
+    </header>
+    <div class="body">
+      <div class="items">
+        <div class="item form">
+          <label class="field">Height of creature
+            <input type="text" value="2.4 m" readonly>
+          </label>
+          <label class="field">Number of parts
+            <input type="text" value="206" readonly>
+          </label>
+          <label class="field">Mood
+            <input type="text" value="Brooding" readonly>
+          </label>
+        </div>
+        <div class="item result">
+          <p class="result-label">You need</p>
+          <p class="result-value">3 bolts</p>
+          <p class="line">That is 1.21 gigawatts, give or take. €363 for the storm.</p>
+          <button class="btn" type="button">Book these bolts</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- its-alive:part end -->
+<script id="ia-editor-js">
+/*
+  The copy deck: every word on the Frankenstein & Co. site lives here.
+  The builder, the live site and the robot all read this one file.
+  Copy is fixed on purpose: people change how it looks, never what it says.
+*/
+(function () {
+  var DECK = {
+    repo: 'SATRUDE/its-alive-test',
+    // The referee that hands out parts, one at a time (claims/worker.js).
+    claims: 'https://its-alive-claims.markdiffey.workers.dev',
+    site: 'https://satrude.github.io/its-alive-test/',
+    uploadUrl: 'https://github.com/SATRUDE/its-alive-test/upload/main/uploads',
+
+    brand: {
+      name: 'Frankenstein & Co.',
+      mark: 'F&Co.',
+      tagline: 'Spare parts for the modern monster',
+      est: 'Est. 1818, Ingolstadt'
+    },
+
+    pages: [
+      { id: 'home', name: 'Home', path: '' },
+      { id: 'shop', name: 'Shop', path: 'shop/' },
+      { id: 'lab', name: 'Visit the lab', path: 'lab/' }
+    ],
+
+    // Every section someone can build. `page: 'shared'` appears on every page.
+    // `height` is only used for the empty placeholder on the live site.
+    sections: [
+      { id: 'nav', name: 'Nav', page: 'shared', height: 120, about: 'The bar at the top of every page.' },
+      { id: 'hero', name: 'Hero', page: 'home', height: 460, about: 'The big welcome at the top of the home page.' },
+      { id: 'product-cards', name: 'Product cards', page: 'home', height: 380, about: 'Our three bestsellers, side by side.' },
+      { id: 'how-it-works', name: 'How it works', page: 'home', height: 340, about: 'Four steps from slab to stroll.' },
+      { id: 'testimonial', name: 'Testimonials', page: 'home', height: 320, about: 'Happy customers, mostly human.' },
+      { id: 'logo-wall', name: 'Logo wall', page: 'home', height: 240, about: 'The laboratories that trust us.' },
+      { id: 'page-header', name: 'Page header', page: 'shop', height: 280, about: 'The title at the top of the shop.' },
+      { id: 'product-grid', name: 'Product grid', page: 'shop', height: 560, about: 'Every part we sell.' },
+      { id: 'price-table', name: 'Price table', page: 'shop', height: 440, about: 'Three plans to choose from.' },
+      { id: 'lightning-calculator', name: 'Lightning calculator', page: 'shop', height: 380, about: 'How many bolts does your creature need?' },
+      { id: 'basket', name: 'Basket', page: 'shop', height: 380, about: 'What you are about to buy.' },
+      { id: 'map-and-hours', name: 'Map and hours', page: 'lab', height: 400, about: 'Where the lab is and when it is open.' },
+      { id: 'team', name: 'Team', page: 'lab', height: 380, about: 'The night shift.' },
+      { id: 'faq', name: 'FAQ', page: 'lab', height: 380, about: 'Questions, asked in the dark.' },
+      { id: 'contact-form', name: 'Contact form', page: 'lab', height: 420, about: 'Write to the lab.' },
+      { id: 'newsletter', name: 'Newsletter', page: 'lab', height: 260, about: 'The Galvanic Gazette.' },
+      { id: 'footer', name: 'Footer', page: 'shared', height: 260, about: 'The bottom of every page.' }
+    ],
+
+    products: {
+      starter: { name: 'The Starter Kit', line: 'One of everything. Some assembly required.', price: '€1,818', icon: '🧠' },
+      lightning: { name: 'Lightning on Demand', line: 'Booked by the bolt. Storms not included.', price: '€121 a bolt', icon: '⚡' },
+      village: { name: 'The Village Plan', line: 'Torches and pitchforks handled by our team.', price: '€49 a month', icon: '🔥' },
+      hands: { name: 'A Spare Pair of Hands', line: 'Left and right. Usually.', price: '€240', icon: '🖐' },
+      bolts: { name: 'Neck Bolts (set of two)', line: 'Galvanised steel. Fits most necks.', price: '€35', icon: '🔩' },
+      heart: { name: 'A Heart, Still Warm', line: 'Beats like new. Mostly in time.', price: '€650', icon: '🫀' }
+    },
+
+    copy: {
+      nav: {
+        links: [
+          { label: 'Home', go: 'home' },
+          { label: 'Shop', go: 'shop' },
+          { label: 'Visit the lab', go: 'lab' }
+        ],
+        cta: { label: 'Book a storm', go: 'shop' }
+      },
+
+      hero: {
+        kicker: 'Est. 1818, Ingolstadt',
+        title: 'Spare parts for the modern monster',
+        lede: 'Everything you need to build a creature of your own, from hand-picked parts to lightning by the bolt. Fully tested on the night shift.',
+        primary: { label: 'Shop the parts', go: 'shop' },
+        secondary: { label: 'Visit the lab', go: 'lab' },
+        art: '⚡',
+        badge: 'New: lightning by the bolt'
+      },
+
+      'product-cards': {
+        kicker: 'Bestsellers',
+        title: 'Our most popular parts',
+        lede: 'Hand-picked, hand-stitched, hand-delivered. Mostly hands.',
+        items: ['starter', 'lightning', 'village'],
+        button: 'Add to basket'
+      },
+
+      'how-it-works': {
+        kicker: 'How it works',
+        title: 'From slab to stroll in four steps',
+        lede: 'No degree in natural philosophy needed. It helps, though.',
+        steps: [
+          { title: 'Pick your parts', text: 'Choose a kit or mix and match. Nobody needs to know where they came from.' },
+          { title: 'Book the lightning', text: 'Pick a stormy night. We bring the bolts, you bring the nerve.' },
+          { title: 'Pull the lever', text: 'Stand back. Further. A bit further.' },
+          { title: 'Say the line', text: 'You know the one. Shout it with feeling.' }
+        ]
+      },
+
+      testimonial: {
+        kicker: 'Reviews',
+        title: 'Loved by creators. Tolerated by villagers.',
+        quotes: [
+          { text: 'I gave it a brain and it gave me five stars.', who: 'Dr V.', where: 'Ingolstadt' },
+          { text: 'Arrived in one piece. Well, several pieces, as promised.', who: 'Mary S.', where: 'Lake Geneva' },
+          { text: 'Finally, someone who listens.', who: 'The Creature', where: 'The Arctic' }
+        ]
+      },
+
+      'logo-wall': {
+        kicker: 'Trusted by',
+        title: 'Trusted by the finest laboratories',
+        logos: ['Castle Dracula', 'Bolt & Brain', 'Igor Staffing', 'Moreau Island Labs', 'Jekyll Pharma', 'Villagers Union'],
+        note: 'None of them have complained. Yet.'
+      },
+
+      'page-header': {
+        crumbs: [{ label: 'Home', go: 'home' }, { label: 'Shop', go: 'shop' }],
+        kicker: 'The shop',
+        title: 'Everything a monster needs',
+        lede: 'Parts, power and protection. Delivered by night, in plain packaging.',
+        facts: ['Free delivery by night', 'Every part tested on the night shift', 'Bolts shipped within 24 hours']
+      },
+
+      'product-grid': {
+        kicker: 'All parts',
+        title: 'Pick a part, any part',
+        lede: 'We had twelve. Then a supply issue. Now we have six.',
+        items: ['starter', 'lightning', 'village', 'hands', 'bolts', 'heart'],
+        tags: { starter: 'Bestseller', lightning: 'New', heart: 'Last one' },
+        button: 'Add to basket'
+      },
+
+      'price-table': {
+        kicker: 'Plans',
+        title: 'Pick a plan, any plan',
+        lede: 'Every plan includes one free resurrection. Terms and conditions are alive.',
+        tiers: [
+          { name: 'Hobbyist', price: '€19', per: 'a month', features: ['One creature', 'Two bolts a month', 'Support by owl'] },
+          { name: 'Mad Scientist', price: '€99', per: 'a month', featured: 'Most popular', features: ['Up to five creatures', 'Unlimited bolts', 'The Village Plan included', 'Night-shift support'] },
+          { name: 'Baron', price: '€499', per: 'a month', features: ['A castle full of creatures', 'Your own private storm', 'A dedicated Igor'] }
+        ],
+        button: 'Choose plan'
+      },
+
+      'lightning-calculator': {
+        kicker: 'Calculator',
+        title: 'How much lightning do you need?',
+        lede: 'Tell us about your creature. We will do the maths, then the thunder.',
+        fields: [
+          { label: 'Height of creature', value: '2.4 m' },
+          { label: 'Number of parts', value: '206' },
+          { label: 'Mood', value: 'Brooding' }
+        ],
+        resultLabel: 'You need',
+        result: '3 bolts',
+        resultNote: 'That is 1.21 gigawatts, give or take. €363 for the storm.',
+        button: 'Book these bolts'
+      },
+
+      basket: {
+        kicker: 'Basket',
+        title: 'Your basket',
+        lede: 'Good choices. Mostly.',
+        lines: [
+          { name: 'The Starter Kit', qty: '1', price: '€1,818' },
+          { name: 'Lightning on Demand', qty: '3', price: '€363' },
+          { name: 'Neck Bolts (set of two)', qty: '1', price: '€35' }
+        ],
+        delivery: ['Delivery by night', 'Free'],
+        total: ['Total', '€2,216'],
+        button: 'Checkout, if you dare',
+        small: 'No refunds after the first heartbeat.'
+      },
+
+      'map-and-hours': {
+        kicker: 'Visit the lab',
+        title: 'Find us at the top of the hill',
+        lede: 'Follow the lightning. If it is not storming, follow the screaming.',
+        address: ['Frankenstein & Co.', 'Schlossberg 1', '85049 Ingolstadt'],
+        hours: [['Monday to Friday', '09:00 to 17:00'], ['Saturday', 'By moonlight'], ['Sunday', 'Closed, unless stormy']],
+        pin: 'You are here (probably)'
+      },
+
+      team: {
+        kicker: 'The team',
+        title: 'Meet the night shift',
+        lede: 'Four people, one lab, no sleep.',
+        people: [
+          { name: 'Victor Frankenstein', role: 'Founder and chief stitcher', bio: 'Studied in Ingolstadt. Never looked back. Should have.' },
+          { name: 'Elizabeth Lavenza', role: 'Head of operations', bio: 'Keeps the lights on, and off, on cue.' },
+          { name: 'Henry Clerval', role: 'Customer happiness', bio: 'Answers every letter. Even the angry ones.' },
+          { name: 'Igor', role: 'Assistant', bio: 'Yes, master. (His words, not ours.)' }
+        ]
+      },
+
+      faq: {
+        kicker: 'FAQ',
+        title: 'Questions, asked in the dark',
+        items: [
+          { q: 'Do the parts come with a guarantee?', a: 'Every part is guaranteed until the first heartbeat. After that, it is a relationship.' },
+          { q: 'Can I book lightning for a specific night?', a: 'You can book the bolt. The storm is up to the weather.' },
+          { q: 'What does the Village Plan cover?', a: 'Torches, pitchforks and angry crowds within 10 km of your castle.' },
+          { q: 'Do you deliver?', a: 'By night, in plain packaging, to any castle, crypt or converted windmill.' },
+          { q: 'My creature has run away. What now?', a: 'Check the Arctic first. They nearly always go north.' }
+        ]
+      },
+
+      'contact-form': {
+        kicker: 'Contact',
+        title: 'Write to the lab',
+        lede: 'We answer every letter, usually before the next full moon.',
+        name: { label: 'Your name', placeholder: 'Victor' },
+        email: { label: 'Email', placeholder: 'you@castle.example' },
+        topic: { label: 'What is it about?', options: ['Ordering parts', 'Booking lightning', 'A creature complaint'] },
+        message: { label: 'Message', placeholder: 'Tell us everything. We have seen worse.' },
+        button: 'Send letter'
+      },
+
+      newsletter: {
+        kicker: 'Newsletter',
+        title: 'The Galvanic Gazette',
+        lede: 'Storm forecasts, new parts and the occasional confession. Once a month, by lightning.',
+        placeholder: 'you@castle.example',
+        label: 'Email',
+        button: 'Subscribe',
+        small: 'Unsubscribe any time. We will understand. Eventually.'
+      },
+
+      footer: {
+        columns: [
+          { title: 'Shop', links: [{ label: 'The Starter Kit', go: 'shop' }, { label: 'Lightning on Demand', go: 'shop' }, { label: 'The Village Plan', go: 'shop' }] },
+          { title: 'The lab', links: [{ label: 'Opening hours', go: 'lab' }, { label: 'Meet the team', go: 'lab' }, { label: 'Questions', go: 'lab' }] }
+        ],
+        address: ['Schlossberg 1', '85049 Ingolstadt'],
+        small: '© 1818 to 2026 Frankenstein & Co. All rights reserved, some reanimated.',
+        top: 'Back to top'
+      }
+    }
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = DECK;
+  else window.DECK = DECK;
+})();
+
+/*
+  The robot's checklist. It reads a section file as plain text and never runs it.
+  Used by the GitHub Action (Node), the builder (browser) and tools/check.js.
+
+  checkUpload('uploads/anything.html', bytes) -> [problems]
+  prepare(fileText, 'SATRUDE') -> { problems, section, part, name }
+  checkFile(partText, { section: 'hero', login: 'SATRUDE' }) -> [problems]
+  A problem is { kind: 'path' | 'content', title, detail }.
+*/
+(function (root) {
+  'use strict';
+
+  var DECK = (typeof module !== 'undefined' && module.exports) ? require('./deck.js') : root.DECK;
+  var SECTION_IDS = DECK.sections.map(function (s) { return s.id; });
+  var MAX_BYTES = 50 * 1024;
+
+  var ALLOWED_TAGS = toSet('section div span p a h1 h2 h3 h4 h5 h6 header footer nav article aside main ' +
+    'ul ol li dl dt dd strong em b i small mark abbr br hr blockquote q cite address time figure figcaption ' +
+    'details summary button label input textarea select option table thead tbody tfoot tr th td caption');
+  var VOID_TAGS = toSet('br hr input wbr');
+  var ALLOWED_ATTRS = toSet('class id title role lang dir hidden tabindex href type name placeholder value ' +
+    'min max step checked disabled readonly maxlength autocomplete for rows cols colspan rowspan scope open ' +
+    'selected datetime label size start reversed');
+  var INPUT_TYPES = toSet('text email number range checkbox radio search tel');
+  var DANGEROUS_TAGS = /<\s*(iframe|object|embed|link|meta|base|frame|frameset|applet|svg|math|img|video|audio|form)\b/i;
+
+  function toSet(str) {
+    var s = {};
+    str.split(/\s+/).forEach(function (w) { if (w) s[w] = true; });
+    return s;
+  }
+
+  function problem(kind, title, detail) { return { kind: kind, title: title, detail: detail }; }
+
+  function byteLength(text) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(text).length;
+    return Buffer.byteLength(text, 'utf8');
+  }
+
+  function lineOf(text, index) { return text.slice(0, index).split('\n').length; }
+
+  // ---------- The uploaded file ----------
+
+  var UPLOAD_MAX = 200 * 1024;
+  var START = '<' + '!-- its-alive:part start --' + '>';
+  var END = '<' + '!-- its-alive:part end --' + '>';
+
+  function checkUpload(path, size) {
+    var out = [];
+    var parts = String(path).split('/');
+    if (parts.length !== 2 || parts[0] !== 'uploads') {
+      out.push(problem('path', 'The file is not in the uploads folder',
+        'It was uploaded to `' + path + '`. Use the upload link, which puts it in `uploads/` for you: ' + DECK.uploadUrl));
+    } else if (!/\.html$/i.test(parts[1])) {
+      out.push(problem('path', 'The file is not an .html file',
+        'It is called `' + parts[1] + '`. Upload the `.html` file you saved from the editor.'));
+    }
+    if (size > UPLOAD_MAX) {
+      out.push(problem('path', 'The file is too big', 'It is ' + Math.round(size / 1024) + ' KB and the limit is 200 KB. A file from the editor is about 80 KB.'));
+    }
+    return out;
+  }
+
+  // Finds the publishable part: between the markers, or else the single c-<id> section
+  // (with the style block just before it). Everything else in the file is ignored.
+  function extractPart(text) {
+    text = String(text || '').replace(/^\uFEFF/, '');
+    var s = text.indexOf(START), e = text.indexOf(END);
+    if (s !== -1 && e > s && text.indexOf(START, s + 1) === -1 && text.indexOf(END, e + 1) === -1) {
+      return { part: text.slice(s + START.length, e).trim(), how: 'markers' };
+    }
+    var re = /<section\b[^>]*\bclass\s*=\s*["'][^"']*\bc-[a-z-]+/gi, m, found = [];
+    while ((m = re.exec(text))) found.push(m.index);
+    if (found.length !== 1) return { part: null, how: found.length ? 'many' : 'none' };
+    var open = found[0], depth = 0, tagRe = /<(\/?)section\b[^>]*>/gi, t, close = -1;
+    tagRe.lastIndex = open;
+    while ((t = tagRe.exec(text))) {
+      depth += t[1] ? -1 : 1;
+      if (depth === 0) { close = tagRe.lastIndex; break; }
+    }
+    if (close === -1) return { part: null, how: 'unclosed' };
+    var before = text.slice(0, open), st = before.toLowerCase().lastIndexOf('<style');
+    var startAt = open;
+    if (st !== -1 && /^[\s\S]*?<\/style\s*>\s*$/i.test(before.slice(st))) startAt = st;
+    return { part: text.slice(startAt, close).trim(), how: 'section' };
+  }
+
+  function sectionOf(part) {
+    var m = /<section\b[^>]*\bclass\s*=\s*["']([^"']*)["']/i.exec(part || '');
+    if (!m) return null;
+    var c = m[1].split(/\s+/).filter(function (x) { return /^c-/.test(x); })[0];
+    return c ? c.slice(2) : null;
+  }
+
+  // The robot's whole job, as text: find the part, find the section, give it to the
+  // PR author, then check it. Returns { problems, section, part, name }.
+  function prepare(text, login) {
+    var out = { problems: [], section: null, part: null, name: '' };
+    var ex = extractPart(text);
+    if (!ex.part) {
+      out.problems.push(problem('content', 'The robot could not find your section in the file',
+        ex.how === 'many' ? 'The file has more than one section in it. Upload the file exactly as the editor saved it.'
+          : 'Upload the file exactly as the editor saved it. It has a marked part with one `<section>` in it.'));
+      return out;
+    }
+    var id = sectionOf(ex.part);
+    if (!id || SECTION_IDS.indexOf(id) === -1) {
+      out.problems.push(problem('content', 'The robot does not recognise this section',
+        'The section says `class="c-' + (id || '?') + '"`. It should be one of: ' + SECTION_IDS.map(function (x) { return 'c-' + x; }).join(', ') + '.'));
+      return out;
+    }
+    out.section = id;
+    var part = ex.part;
+    var am = /<section\b[^>]*\sdata-author\s*=\s*["']([^"']*)["']/i.exec(part);
+    var was = am ? am[1] : null;
+    var nm = /<section\b[^>]*\sdata-name\s*=\s*["']([^"']*)["']/i.exec(part);
+    out.name = nm ? nm[1].replace(/&amp;/g, '&').replace(/[<>"]/g, '').slice(0, 40).trim() : '';
+    if (was !== null && /^[A-Za-z0-9-]+$/.test(was)) {
+      // Hand the section to the PR author: the scope, the animation names and the attribute.
+      part = part.split('[data-author="' + was + '"]').join('[data-author="' + login + '"]')
+        .split(id + '-' + was + '-').join(id + '-' + login + '-')
+        .replace(/(<section\b[^>]*\sdata-author\s*=\s*["'])[^"']*(["'])/i, '$1' + login + '$2');
+    }
+    out.part = part;
+    out.problems = checkFile(part, { section: id, login: login });
+    return out;
+  }
+
+  // ---------- What is inside the file ----------
+
+  function checkFile(text, opts) {
+    var section = opts.section;
+    var login = opts.login;
+    var out = [];
+    var add = function (title, detail) {
+      if (!out.some(function (p) { return p.title === title; })) out.push(problem('content', title, detail));
+    };
+    text = String(text || '').replace(/^﻿/, '');
+
+    var size = byteLength(text);
+    if (size > MAX_BYTES) {
+      add('Your section is too big', 'Its website part is ' + Math.round(size / 1024) + ' KB and the limit is 50 KB. The editor usually makes about 8 KB.');
+      return out; // no point reading a huge file any further
+    }
+    if (!text.trim()) {
+      add('The file is empty', 'There is nothing in it. Save again from the editor and upload the new file.');
+      return out;
+    }
+
+    // Blunt text checks first. These catch the dangerous things whatever the structure.
+    if (/<\s*script/i.test(text)) add('Your section contains a script', 'Scripts (`<script>`) are not allowed, because a script could change other people\'s work on the shared site. The editor never adds one, so save a fresh copy from the editor.');
+    if (/javascript\s*:/i.test(text)) add('Your section contains a JavaScript link', '`javascript:` links are not allowed. Save a fresh copy from the editor.');
+    var dt = text.match(DANGEROUS_TAGS);
+    if (dt) add('Your section contains a `<' + dt[1].toLowerCase().split(/\s/)[0] + '>` tag', 'Tags that load or embed other things (iframe, object, embed, link, meta, base, img, svg, form and friends) are not allowed. Save a fresh copy from the editor.');
+    if (/<[^>]*\son[a-z]+\s*=/i.test(text)) add('Your section contains an event attribute', 'Attributes that start with `on` (like `onclick=`) run code, so they are not allowed. Save a fresh copy from the editor.');
+
+    var urlRe = /url\s*\(\s*['"]?\s*([^'")\s]*)/gi, m;
+    while ((m = urlRe.exec(text))) {
+      if (!/^https:\/\/fonts\.gstatic\.com\//i.test(m[1])) {
+        add('Your section loads something from the internet', 'It uses `url(' + m[1].slice(0, 60) + ')`. Only Google Fonts are allowed. Save a fresh copy from the editor.');
+      }
+    }
+    var impRe = /@import\s+(?:url\(\s*)?['"]?\s*([^'")\s;]*)/gi;
+    while ((m = impRe.exec(text))) {
+      if (!/^https:\/\/fonts\.googleapis\.com\//i.test(m[1])) {
+        add('Your section imports something that is not a Google Font', 'It has `@import ' + m[1].slice(0, 60) + '`. Only `https://fonts.googleapis.com/` is allowed.');
+      }
+    }
+
+    // Walk through the HTML tag by tag.
+    var TAG_RE = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/y;
+    var ATTR_RE = /([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    var stack = [], top = [], styles = [], sectionAttrs = null, i = 0;
+
+    while (i < text.length) {
+      var lt = text.indexOf('<', i);
+      var chunk = text.slice(i, lt === -1 ? text.length : lt);
+      if (stack.length === 0 && chunk.trim()) {
+        add('There is text outside the section', 'Line ' + lineOf(text, i) + ' has text that is not inside the `<section>`. Everything visible must be inside it.');
+      }
+      if (lt === -1) break;
+
+      if (text.startsWith('<\!--', lt)) {
+        var endC = text.indexOf('-->', lt + 4);
+        if (endC === -1) { add('A comment is never closed', 'Line ' + lineOf(text, lt) + ' starts a comment with `<\!--` but it never ends with `-->`.'); break; }
+        i = endC + 3;
+        continue;
+      }
+
+      TAG_RE.lastIndex = lt;
+      var t = TAG_RE.exec(text);
+      if (!t) {
+        add('Something on line ' + lineOf(text, lt) + ' is not a proper tag', 'There is a `<` that does not start a normal tag. If you wrote it as text, use `&lt;` instead.');
+        i = lt + 1;
+        continue;
+      }
+      i = TAG_RE.lastIndex;
+      var closing = t[1] === '/';
+      var name = t[2].toLowerCase();
+
+      if (name === 'style' && !closing) {
+        var endS = text.toLowerCase().indexOf('</style', i);
+        if (endS === -1) { add('The style block is never closed', 'Add `</style>` at the end of the styles.'); break; }
+        if (stack.length) add('The style block is inside the section', 'Keep the `<style>` block above the `<section>`, the way the editor saves it.');
+        styles.push(text.slice(i, endS));
+        top.push('style');
+        i = text.indexOf('>', endS) + 1;
+        continue;
+      }
+
+      if (!ALLOWED_TAGS[name] && name !== 'script' && !DANGEROUS_TAGS.test('<' + name + '>')) {
+        add('Your section uses a `<' + name + '>` tag', 'Only simple text and layout tags are allowed (like section, div, p, h2, ul, button). Save a fresh copy from the editor.');
+      }
+
+      if (!closing) {
+        var attrs = {};
+        ATTR_RE.lastIndex = 0;
+        var a;
+        while ((a = ATTR_RE.exec(t[3]))) {
+          var an = a[1].toLowerCase();
+          var av = a[2] !== undefined ? a[2] : a[3] !== undefined ? a[3] : a[4] !== undefined ? a[4] : '';
+          attrs[an] = av;
+          if (/^on/.test(an)) continue; // already reported above
+          if (!(ALLOWED_ATTRS[an] || /^data-[a-z0-9-]+$/.test(an) || /^aria-[a-z]+$/.test(an))) {
+            add('Your section uses a `' + an + '` attribute', 'That attribute is not allowed (line ' + lineOf(text, lt) + '). Save a fresh copy from the editor.');
+          }
+          if (an === 'href' && av.trim().charAt(0) !== '#') {
+            add('A link points somewhere else', 'Links must stay on the site, like `href="#"`. Line ' + lineOf(text, lt) + ' has `href="' + av.slice(0, 60) + '"`.');
+          }
+          if (an === 'id' && /^ia-/i.test(av)) add('An id is reserved', 'Ids that start with `ia-` are used by the site itself. Pick another id.');
+          if (an === 'type' && name === 'button' && av.toLowerCase() !== 'button') add('A button is not type="button"', 'Buttons must be `type="button"` so they cannot submit anything.');
+          if (an === 'type' && name === 'input' && !INPUT_TYPES[av.toLowerCase()]) add('An input has an unusual type', '`type="' + av + '"` is not allowed on an input.');
+        }
+        if (stack.length === 0) {
+          top.push(name);
+          if (name === 'section' && !sectionAttrs) sectionAttrs = attrs;
+        }
+        if (!VOID_TAGS[name] && t[4] !== '/') stack.push(name);
+      } else {
+        if (stack.length === 0 || stack[stack.length - 1] !== name) {
+          add('The tags are out of order', 'Line ' + lineOf(text, lt) + ' closes `</' + name + '>` but the last open tag was `<' + (stack[stack.length - 1] || 'nothing') + '>`. Save a fresh copy from the editor.');
+          var at = stack.lastIndexOf(name);
+          if (at !== -1) stack.length = at;
+        } else {
+          stack.pop();
+        }
+      }
+    }
+    if (stack.length) add('A tag is never closed', '`<' + stack[stack.length - 1] + '>` is opened but never closed. Save a fresh copy from the editor.');
+
+    // The shape of the file: at most one style block, exactly one section.
+    var sections = top.filter(function (n) { return n === 'section'; }).length;
+    var others = top.filter(function (n) { return n !== 'section' && n !== 'style'; });
+    if (sections !== 1) add('The file needs exactly one section', 'It has ' + sections + ' top-level `<section>` tags. A file from the editor has exactly one.');
+    if (others.length) add('Something is outside the section', 'Only one `<style>` block and one `<section>` can be at the top level, but there is also `<' + others[0] + '>`.');
+    if (styles.length > 1) add('There is more than one style block', 'Put all the styles in one `<style>` block above the section.');
+
+    var author = null;
+    if (sectionAttrs) {
+      var classes = (sectionAttrs['class'] || '').split(/\s+/);
+      if (classes.indexOf('c-' + section) === -1) {
+        add('The section is for a different part of the site', 'The file is in the `' + section + '` folder, but the section tag says `class="' + (sectionAttrs['class'] || '') + '"`. ' +
+          'It should say `c-' + section + '`. Either pick "' + section + '" in the builder and save again, or upload this file to the folder it was made for.');
+      }
+      author = sectionAttrs['data-author'];
+      if (!author) add('The section has no author', 'The `<section>` tag needs `data-author="your-username"`. Save a fresh copy from the editor.');
+      else if (login && author.toLowerCase() !== String(login).toLowerCase()) {
+        add('The author inside the file is someone else', 'The file says `data-author="' + author + '"`, but you are `' + login + '`. In the editor, type `' + login + '` as your GitHub username and save again.');
+      }
+    }
+
+    // Every style rule must only reach this one section.
+    if (styles.length && author && /^[A-Za-z0-9-]+$/.test(author)) {
+      checkCss(styles[0], '.c-' + section + '[data-author="' + author + '"]', section + '-' + author, add);
+    } else if (styles.length && author) {
+      add('The author name has odd characters', 'GitHub usernames only use letters, numbers and dashes.');
+    }
+
+    return out;
+  }
+
+  // A tiny CSS reader: enough to prove that every rule stays inside one section.
+  function checkCss(css, scope, keyframePrefix, add) {
+    if (css.indexOf('\\') !== -1) add('The styles contain a backslash', 'Backslashes (`\\`) are not allowed in the styles. Save a fresh copy from the editor.');
+    css = css.replace(/\/\*[\s\S]*?\*\//g, ' ');
+    var scopeHelp = 'Every style rule has to start with `' + scope + '` so it can only change your own section, never anyone else\'s.';
+
+    function readUntil(src, i, stops) {
+      var depth = 0;
+      while (i < src.length) {
+        var c = src[i];
+        if (c === '"' || c === "'") { var e = src.indexOf(c, i + 1); i = e === -1 ? src.length : e + 1; continue; }
+        if (c === '(') depth++;
+        else if (c === ')') depth--;
+        else if (depth <= 0 && stops.indexOf(c) !== -1) return i;
+        i++;
+      }
+      return i;
+    }
+    function matchBrace(src, open) {
+      var depth = 0;
+      for (var i = open; i < src.length; i++) {
+        var c = src[i];
+        if (c === '"' || c === "'") { var e = src.indexOf(c, i + 1); if (e === -1) return src.length; i = e; continue; }
+        if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) return i; }
+      }
+      return src.length;
+    }
+    function splitSelectors(sel) {
+      var parts = [], depth = 0, cur = '';
+      for (var i = 0; i < sel.length; i++) {
+        var c = sel[i];
+        if (c === '(' || c === '[') depth++;
+        if (c === ')' || c === ']') depth--;
+        if (c === ',' && depth === 0) { parts.push(cur); cur = ''; } else cur += c;
+      }
+      parts.push(cur);
+      return parts.map(function (p) { return p.trim(); });
+    }
+
+    function walk(src, isTop) {
+      var i = 0, seenRule = false;
+      while (i < src.length) {
+        while (i < src.length && /\s/.test(src[i])) i++;
+        if (i >= src.length) break;
+        var stop = readUntil(src, i, '{;}');
+        var prelude = src.slice(i, stop).trim();
+        var ch = src[stop];
+        if (ch === ';' || ch === undefined) {
+          if (/^@import\b/i.test(prelude)) {
+            if (!isTop || seenRule) add('A font @import is in the wrong place', '`@import` must be the very first line in the style block.');
+          } else if (prelude) {
+            add('The styles have something odd in them', '`' + prelude.slice(0, 60) + '` is not inside a rule. Save a fresh copy from the editor.');
+          }
+          i = stop + 1;
+          continue;
+        }
+        if (ch === '}') { add('The styles have an extra }', 'There is a closing brace with no opening one. Save a fresh copy from the editor.'); i = stop + 1; continue; }
+        var close = matchBrace(src, stop);
+        var body = src.slice(stop + 1, close);
+        i = close + 1;
+        seenRule = true;
+
+        if (prelude.charAt(0) === '@') {
+          var at = prelude.match(/^@([a-z-]+)\s*(.*)$/i) || [];
+          var kind = (at[1] || '').toLowerCase();
+          if (kind === 'media' || kind === 'container' || kind === 'supports') {
+            walk(body, false);
+          } else if (kind === 'keyframes' || kind === '-webkit-keyframes') {
+            var kname = (at[2] || '').trim();
+            if (kname.toLowerCase().indexOf(keyframePrefix.toLowerCase()) !== 0) {
+              add('An animation has a shared name', 'Animation names must start with `' + keyframePrefix + '` so they cannot clash with anyone else\'s. This one is called `' + kname + '`.');
+            }
+          } else {
+            add('The styles use @' + kind, 'Only `@media`, `@container`, `@supports`, `@keyframes` and one Google Fonts `@import` are allowed.');
+          }
+          continue;
+        }
+
+        if (body.indexOf('{') !== -1) add('The styles have a rule inside a rule', 'Nested rules are not allowed. ' + scopeHelp);
+        splitSelectors(prelude).forEach(function (sel) {
+          if (sel.indexOf(scope) !== 0) {
+            add('A style rule reaches outside your section', 'The rule `' + sel.slice(0, 80) + '` does not start with `' + scope + '`. ' + scopeHelp);
+            return;
+          }
+          var rest = sel.slice(scope.length);
+          if (/^\s*[+~]/.test(rest)) add('A style rule reaches outside your section', 'The rule `' + sel.slice(0, 80) + '` styles things next to your section. ' + scopeHelp);
+        });
+      }
+    }
+    walk(css, true);
+  }
+
+  var api = { checkUpload: checkUpload, extractPart: extractPart, prepare: prepare, checkFile: checkFile, START: START, END: END, UPLOAD_MAX: UPLOAD_MAX, SECTION_IDS: SECTION_IDS, MAX_BYTES: MAX_BYTES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ItsAliveCheck = api;
+})(this);
+
+/*
+  The section maker: turns builder choices into one readable HTML file.
+  make(choices) -> { html, css, file, filename }
+  Every rule it writes starts with .c-<section>[data-author="<username>"],
+  so a file can only ever style its own section.
+*/
+(function (root) {
+  'use strict';
+  var D = root.DECK;
+
+  var FONTS = [
+    { name: 'Creepster', group: 'Spooky', fallback: 'cursive' },
+    { name: 'Nosifer', group: 'Spooky', fallback: 'cursive' },
+    { name: 'Eater', group: 'Spooky', fallback: 'cursive' },
+    { name: 'Metal Mania', group: 'Spooky', fallback: 'cursive' },
+    { name: 'Pirata One', group: 'Spooky', fallback: 'serif' },
+    { name: 'UnifrakturMaguntia', group: 'Spooky', fallback: 'serif' },
+    { name: 'Bungee', group: 'Display', fallback: 'sans-serif' },
+    { name: 'Rubik Glitch', group: 'Display', fallback: 'sans-serif' },
+    { name: 'Monoton', group: 'Display', fallback: 'sans-serif' },
+    { name: 'Abril Fatface', group: 'Display', fallback: 'serif' },
+    { name: 'Shrikhand', group: 'Display', fallback: 'serif' },
+    { name: 'Archivo Black', group: 'Display', fallback: 'sans-serif' },
+    { name: 'Righteous', group: 'Display', fallback: 'sans-serif' },
+    { name: 'Press Start 2P', group: 'Display', fallback: 'monospace' },
+    { name: 'Playfair Display', group: 'Serif', fallback: 'serif', bold: true },
+    { name: 'Fraunces', group: 'Serif', fallback: 'serif', bold: true },
+    { name: 'DM Serif Display', group: 'Serif', fallback: 'serif' },
+    { name: 'Instrument Serif', group: 'Serif', fallback: 'serif' },
+    { name: 'Lora', group: 'Serif', fallback: 'serif', bold: true },
+    { name: 'Libre Baskerville', group: 'Serif', fallback: 'serif', bold: true },
+    { name: 'Inter', group: 'Sans', fallback: 'sans-serif', bold: true },
+    { name: 'Space Grotesk', group: 'Sans', fallback: 'sans-serif', bold: true },
+    { name: 'Syne', group: 'Sans', fallback: 'sans-serif', bold: true },
+    { name: 'Bricolage Grotesque', group: 'Sans', fallback: 'sans-serif', bold: true },
+    { name: 'Work Sans', group: 'Sans', fallback: 'sans-serif', bold: true },
+    { name: 'Space Mono', group: 'Mono', fallback: 'monospace', bold: true },
+    { name: 'IBM Plex Mono', group: 'Mono', fallback: 'monospace', bold: true },
+    { name: 'Special Elite', group: 'Mono', fallback: 'monospace' },
+    { name: 'Caveat', group: 'Handwritten', fallback: 'cursive', bold: true },
+    { name: 'Comic Neue', group: 'Handwritten', fallback: 'cursive', bold: true }
+  ];
+  var LAYOUTS = ['stacked', 'split', 'full-bleed', 'off-grid'];
+
+  function font(name) { return FONTS.filter(function (f) { return f.name === name; })[0] || FONTS[20]; }
+  function fontFamilyParam(name) {
+    var f = font(name);
+    return 'family=' + f.name.replace(/ /g, '+') + (f.bold ? ':wght@400;700' : '');
+  }
+  function fontsUrl(names) {
+    var uniq = names.filter(function (n, i) { return names.indexOf(n) === i; });
+    return 'https://fonts.googleapis.com/css2?' + uniq.map(fontFamilyParam).join('&') + '&display=swap';
+  }
+  function stack(name) { var f = font(name); return "'" + f.name + "', " + f.fallback; }
+
+  // ---------- colour helpers ----------
+  function hexToRgb(hex) {
+    var h = hex.replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function luminance(hex) {
+    return hexToRgb(hex).map(function (v) {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }).reduce(function (sum, v, i) { return sum + v * [0.2126, 0.7152, 0.0722][i]; }, 0);
+  }
+  function contrast(a, b) {
+    var la = luminance(a), lb = luminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  function onColour(hex) { return contrast(hex, '#ffffff') >= contrast(hex, '#111111') ? '#ffffff' : '#111111'; }
+
+  // ---------- markup ----------
+  function e(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function link(l, cls) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="#" data-go="' + l.go + '">' + e(l.label) + '</a>'; }
+  function head(c, tag, extra) {
+    tag = tag || 'h2';
+    return '    <header class="head">\n' +
+      (c.kicker ? '      <p class="kicker">' + e(c.kicker) + '</p>\n' : '') +
+      '      <' + tag + ' class="title">' + e(c.title) + '</' + tag + '>\n' +
+      (c.lede ? '      <p class="lede">' + e(c.lede) + '</p>\n' : '') +
+      (extra || '') +
+      '    </header>\n';
+  }
+  function body(items, after) {
+    return '    <div class="body">\n      <div class="items">\n' + items.join('') + '      </div>\n' + (after || '') + '    </div>\n';
+  }
+  function product(key, c, tag) {
+    var p = D.products[key];
+    return '        <article class="item">\n' +
+      '          <span class="icon" aria-hidden="true">' + p.icon + '</span>\n' +
+      (tag ? '          <span class="tag">' + e(tag) + '</span>\n' : '') +
+      '          <h3 class="name">' + e(p.name) + '</h3>\n' +
+      '          <p class="line">' + e(p.line) + '</p>\n' +
+      '          <p class="price">' + e(p.price) + '</p>\n' +
+      '          <button class="btn" type="button">' + e(c.button) + '</button>\n' +
+      '        </article>\n';
+  }
+  function initials(name) { return name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2); }
+
+  var TEMPLATES = {
+    nav: function (c) {
+      return '    <a class="brand" href="#" data-go="home"><span class="mark">' + e(D.brand.mark) + '</span><span class="brand-name">' + e(D.brand.name) + '</span></a>\n' +
+        '    <ul class="links">\n' +
+        c.links.map(function (l) { return '      <li>' + link(l, 'item') + '</li>\n'; }).join('') +
+        '    </ul>\n' +
+        '    ' + link(c.cta, 'btn') + '\n';
+    },
+    hero: function (c) {
+      return head(c, 'h1', '      <div class="actions">\n        ' + link(c.primary, 'btn') + '\n        ' + link(c.secondary, 'btn ghost') + '\n      </div>\n') +
+        body(['        <div class="item art">\n          <span class="glyph" aria-hidden="true">' + c.art + '</span>\n          <p class="badge">' + e(c.badge) + '</p>\n        </div>\n']);
+    },
+    'product-cards': function (c) {
+      return head(c) + body(c.items.map(function (k) { return product(k, c); }));
+    },
+    'how-it-works': function (c) {
+      return head(c) + body(c.steps.map(function (s, i) {
+        return '        <div class="item">\n          <span class="num">0' + (i + 1) + '</span>\n          <h3 class="name">' + e(s.title) + '</h3>\n          <p class="line">' + e(s.text) + '</p>\n        </div>\n';
+      }));
+    },
+    testimonial: function (c) {
+      return head(c) + body(c.quotes.map(function (q) {
+        return '        <figure class="item">\n          <blockquote class="quote">' + e(q.text) + '</blockquote>\n          <figcaption class="who">' + e(q.who) + ' <span>' + e(q.where) + '</span></figcaption>\n        </figure>\n';
+      }));
+    },
+    'logo-wall': function (c) {
+      return head(c) + body(c.logos.map(function (l) {
+        return '        <div class="item logo">' + e(l) + '</div>\n';
+      }), '      <p class="note">' + e(c.note) + '</p>\n');
+    },
+    'page-header': function (c) {
+      var crumbs = '      <ol class="crumbs">\n' + c.crumbs.map(function (l) { return '        <li>' + link(l) + '</li>\n'; }).join('') + '      </ol>\n';
+      return '    <header class="head">\n' + crumbs +
+        '      <p class="kicker">' + e(c.kicker) + '</p>\n      <h1 class="title">' + e(c.title) + '</h1>\n      <p class="lede">' + e(c.lede) + '</p>\n    </header>\n' +
+        body(c.facts.map(function (f) { return '        <p class="item fact">' + e(f) + '</p>\n'; }));
+    },
+    'product-grid': function (c) {
+      return head(c) + body(c.items.map(function (k) { return product(k, c, c.tags[k]); }));
+    },
+    'price-table': function (c) {
+      return head(c) + body(c.tiers.map(function (t) {
+        return '        <article class="item' + (t.featured ? ' featured' : '') + '">\n' +
+          (t.featured ? '          <span class="tag">' + e(t.featured) + '</span>\n' : '') +
+          '          <h3 class="name">' + e(t.name) + '</h3>\n' +
+          '          <p class="amount">' + e(t.price) + ' <span>' + e(t.per) + '</span></p>\n' +
+          '          <ul class="features">\n' + t.features.map(function (f) { return '            <li>' + e(f) + '</li>\n'; }).join('') + '          </ul>\n' +
+          '          <button class="btn" type="button">' + e(c.button) + '</button>\n' +
+          '        </article>\n';
+      }));
+    },
+    'lightning-calculator': function (c) {
+      var fields = c.fields.map(function (f, i) {
+        return '          <label class="field">' + e(f.label) + '\n            <input type="text" value="' + e(f.value) + '" readonly>\n          </label>\n';
+      }).join('');
+      return head(c) + body([
+        '        <div class="item form">\n' + fields + '        </div>\n',
+        '        <div class="item result">\n          <p class="result-label">' + e(c.resultLabel) + '</p>\n          <p class="result-value">' + e(c.result) + '</p>\n          <p class="line">' + e(c.resultNote) + '</p>\n          <button class="btn" type="button">' + e(c.button) + '</button>\n        </div>\n'
+      ]);
+    },
+    basket: function (c) {
+      var rows = c.lines.map(function (l) {
+        return '            <li><span class="name">' + e(l.name) + '</span><span class="qty">× ' + e(l.qty) + '</span><span class="price">' + e(l.price) + '</span></li>\n';
+      }).join('');
+      return head(c) + body([
+        '        <div class="item lines">\n          <ul class="rows">\n' + rows + '          </ul>\n        </div>\n',
+        '        <div class="item summary">\n          <p class="sum"><span>' + e(c.delivery[0]) + '</span><span>' + e(c.delivery[1]) + '</span></p>\n' +
+        '          <p class="sum total"><span>' + e(c.total[0]) + '</span><span>' + e(c.total[1]) + '</span></p>\n' +
+        '          <button class="btn" type="button">' + e(c.button) + '</button>\n          <p class="small">' + e(c.small) + '</p>\n        </div>\n'
+      ]);
+    },
+    'map-and-hours': function (c) {
+      return head(c) + body([
+        '        <div class="item map" role="img" aria-label="Map of the lab">\n          <span class="road one"></span>\n          <span class="road two"></span>\n          <span class="pin">' + e(c.pin) + '</span>\n        </div>\n',
+        '        <div class="item hours">\n          <address>' + c.address.map(e).join('<br>') + '</address>\n          <dl>\n' +
+        c.hours.map(function (h) { return '            <div class="row"><dt>' + e(h[0]) + '</dt><dd>' + e(h[1]) + '</dd></div>\n'; }).join('') +
+        '          </dl>\n        </div>\n'
+      ]);
+    },
+    team: function (c) {
+      return head(c) + body(c.people.map(function (p) {
+        return '        <article class="item">\n          <span class="avatar" aria-hidden="true">' + e(initials(p.name)) + '</span>\n          <h3 class="name">' + e(p.name) + '</h3>\n          <p class="role">' + e(p.role) + '</p>\n          <p class="line">' + e(p.bio) + '</p>\n        </article>\n';
+      }));
+    },
+    faq: function (c) {
+      return head(c) + body(c.items.map(function (q, i) {
+        return '        <details class="item"' + (i === 0 ? ' open' : '') + '>\n          <summary>' + e(q.q) + '</summary>\n          <p class="line">' + e(q.a) + '</p>\n        </details>\n';
+      }));
+    },
+    'contact-form': function (c) {
+      return head(c) + body([
+        '        <div class="item form">\n' +
+        '          <label class="field">' + e(c.name.label) + '\n            <input type="text" placeholder="' + e(c.name.placeholder) + '">\n          </label>\n' +
+        '          <label class="field">' + e(c.email.label) + '\n            <input type="email" placeholder="' + e(c.email.placeholder) + '">\n          </label>\n' +
+        '          <label class="field wide">' + e(c.topic.label) + '\n            <select>\n' + c.topic.options.map(function (o) { return '              <option>' + e(o) + '</option>\n'; }).join('') + '            </select>\n          </label>\n' +
+        '          <label class="field wide">' + e(c.message.label) + '\n            <textarea rows="4" placeholder="' + e(c.message.placeholder) + '"></textarea>\n          </label>\n' +
+        '          <button class="btn" type="button">' + e(c.button) + '</button>\n        </div>\n'
+      ]);
+    },
+    newsletter: function (c) {
+      return head(c) + body([
+        '        <div class="item signup">\n          <label class="field">' + e(c.label) + '\n            <input type="email" placeholder="' + e(c.placeholder) + '">\n          </label>\n          <button class="btn" type="button">' + e(c.button) + '</button>\n          <p class="small">' + e(c.small) + '</p>\n        </div>\n'
+      ]);
+    },
+    footer: function (c) {
+      return '    <header class="head">\n      <p class="title">' + e(D.brand.name) + '</p>\n      <p class="lede">' + e(D.brand.tagline) + '</p>\n      <address class="small">' + c.address.map(e).join('<br>') + '</address>\n    </header>\n' +
+        body(c.columns.map(function (col) {
+          return '        <nav class="item col">\n          <p class="col-title">' + e(col.title) + '</p>\n          <ul>\n' + col.links.map(function (l) { return '            <li>' + link(l) + '</li>\n'; }).join('') + '          </ul>\n        </nav>\n';
+        })) +
+        '    <div class="base">\n      <p class="small">' + e(c.small) + '</p>\n      <a class="btn" href="#">' + e(c.top) + '</a>\n    </div>\n';
+    }
+  };
+
+  // ---------- styles ----------
+  function Css(scope) {
+    var out = [];
+    function sel(s) {
+      return (Array.isArray(s) ? s : [s]).map(function (x) {
+        if (!x) return scope;
+        return /^[:\[]/.test(x) ? scope + x : scope + ' ' + x;
+      }).join(',\n');
+    }
+    function block(s, decls, indent) {
+      indent = indent || '';
+      var lines = decls.split(';').map(function (d) { return d.trim(); }).filter(Boolean);
+      return indent + sel(s).split('\n').join('\n' + indent) + ' {\n' + lines.map(function (l) { return indent + '  ' + l + ';'; }).join('\n') + '\n' + indent + '}';
+    }
+    return {
+      note: function (text) { out.push('\n/* ' + text + ' */'); },
+      rule: function (s, decls) { out.push(block(s, decls)); },
+      at: function (query, rules) {
+        out.push(query + ' {\n' + rules.map(function (r) { return block(r[0], r[1], '  '); }).join('\n') + '\n}');
+      },
+      raw: function (text) { out.push(text); },
+      text: function () { return out.join('\n'); }
+    };
+  }
+
+  var NARROW = '@container (max-width: 640px)';
+  var WIDE = '@container (min-width: 760px)';
+
+  function sectionCss(s, css) {
+    var id = s.section;
+    var r = css.rule, at = css.at;
+
+    // Shared pieces used by several sections
+    function productCard() {
+      r('.item', 'display: flex; flex-direction: column; align-items: flex-start; gap: .6em');
+      r('.icon', 'font-size: 2.2em; line-height: 1; width: 1.8em; height: 1.8em; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 18%, transparent); border-radius: calc(var(--radius) * .8)');
+      r('.name', 'font-family: var(--head-font); font-size: 1.35em; line-height: 1.1');
+      r('.line', 'color: var(--muted)');
+      r('.price', 'font-weight: 700; font-size: 1.15em; margin-top: auto; padding-top: .4em');
+      r('.tag', 'font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: var(--accent); color: var(--on-accent); padding: .25em .7em; border-radius: 999px');
+    }
+    function fields() {
+      r('.field', 'display: grid; gap: .4em; font-size: .9em; font-weight: 700');
+      r(['input', 'select', 'textarea'], 'font: inherit; font-weight: 400; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); border-radius: calc(var(--radius) * .6); padding: .65em .8em; width: 100%');
+    }
+
+    switch (id) {
+      case 'nav':
+        css.note('Nav: brand, links and a button');
+        r('.wrap', 'display: flex; flex-wrap: wrap; align-items: center; gap: calc(12px * var(--space)) calc(20px * var(--space)); padding-block: calc(16px * var(--space))');
+        r('.brand', 'display: inline-flex; align-items: center; gap: .5em; color: inherit; text-decoration: none; font-family: var(--head-font); font-size: 1.4em; line-height: 1');
+        r('.mark', 'background: var(--accent); color: var(--on-accent); padding: .3em .45em; border-radius: calc(var(--radius) * .5); font-size: .75em');
+        r('.links', 'display: flex; flex-wrap: wrap; gap: .4em; list-style: none; padding: 0');
+        r('.links .item', 'display: block; padding: .5em .95em; color: inherit; text-decoration: none; font-weight: 700');
+        if (s.layout === 'stacked') {
+          r('.wrap', 'flex-direction: column; text-align: center');
+          r('.brand', 'font-size: 2em');
+        } else if (s.layout === 'split') {
+          r('.links', 'margin-left: auto');
+        } else if (s.layout === 'full-bleed') {
+          r('.wrap', 'max-width: none; padding: 0; gap: 0; display: grid; grid-template-columns: 1fr auto');
+          r('.brand', 'grid-column: 1 / -1; background: var(--accent); color: var(--on-accent); padding: .5em calc(24px * var(--space)); font-size: clamp(1.8em, 7cqi, 4.4em); text-transform: uppercase; justify-content: space-between');
+          r('.mark', 'background: var(--on-accent); color: var(--accent)');
+          r('.links', 'padding: calc(12px * var(--space)) calc(24px * var(--space))');
+          r('.btn', 'margin: calc(12px * var(--space)) calc(24px * var(--space))');
+        } else {
+          r('.wrap', 'justify-content: space-between; padding-block: calc(28px * var(--space))');
+          r('.brand', 'translate: 1.5em .3em; font-size: 1.8em');
+          r('.links li:nth-child(odd) .item', 'translate: 0 .7em');
+          r('.links li:nth-child(even) .item', 'translate: 0 -.5em');
+          r('.btn', 'translate: -1em .9em');
+        }
+        at(NARROW, [['.wrap', 'justify-content: center; text-align: center'], ['.links', 'margin: 0; justify-content: center']]);
+        break;
+
+      case 'hero':
+        css.note('Hero: a big title and a big lightning bolt');
+        r('.title', 'font-size: clamp(2.4em, 7.5cqi, 5.2em); line-height: .98');
+        r('.actions', 'display: flex; flex-wrap: wrap; gap: .75em; margin-top: .5em');
+        r('.art', 'position: relative; min-height: 16em; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 45%, var(--card)), var(--card) 70%)');
+        r('.glyph', 'font-size: 8em; line-height: 1');
+        r('.badge', 'position: absolute; left: 1em; bottom: 1em; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: .85em; padding: .4em .9em; border-radius: 999px');
+        if (s.layout === 'stacked') { r('.actions', 'justify-content: center'); r('.items', 'max-width: 40em; margin-inline: auto'); }
+        if (s.layout === 'split') at(WIDE, [['.wrap', 'grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center']]);
+        if (s.layout === 'full-bleed') r('.title', 'font-size: clamp(3em, 11cqi, 8em)');
+        break;
+
+      case 'product-cards':
+      case 'product-grid':
+        css.note('Product cards');
+        productCard();
+        break;
+
+      case 'how-it-works':
+        css.note('Steps');
+        r('.num', 'font-family: var(--head-font); font-size: 3em; line-height: 1; color: var(--accent)');
+        r('.name', 'font-family: var(--head-font); font-size: 1.3em; margin-top: .4em');
+        r('.line', 'color: var(--muted); margin-top: .3em');
+        break;
+
+      case 'testimonial':
+        css.note('Quotes');
+        r('.quote', 'font-family: var(--head-font); font-size: 1.35em; line-height: 1.25');
+        r('.quote::before', 'content: "“"; display: block; font-size: 2.4em; line-height: .8; color: var(--accent)');
+        r('.who', 'margin-top: 1em; font-weight: 700');
+        r('.who span', 'font-weight: 400; color: var(--muted)');
+        break;
+
+      case 'logo-wall':
+        css.note('Logos');
+        r('.items', 'grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr))');
+        r('.logo', 'display: grid; place-items: center; min-height: 5em; text-align: center; font-family: var(--head-font); font-size: 1.2em; text-transform: uppercase; letter-spacing: .04em');
+        r('.note', 'margin-top: 1.2em; color: var(--muted); text-align: center');
+        break;
+
+      case 'page-header':
+        css.note('Breadcrumbs and facts');
+        r('.title', 'font-size: clamp(2.2em, 6.5cqi, 4.4em)');
+        r('.crumbs', 'display: flex; gap: .5em; list-style: none; padding: 0; font-size: .9em; color: var(--muted)');
+        r('.crumbs li + li::before', 'content: "/"; margin-right: .5em');
+        r('.crumbs a', 'color: inherit');
+        r('.fact', 'font-weight: 700; display: flex; gap: .6em; align-items: center');
+        r('.fact::before', 'content: ""; flex: none; width: .7em; height: .7em; border-radius: 50%; background: var(--accent)');
+        break;
+
+      case 'price-table':
+        css.note('Plans');
+        r('.item', 'display: flex; flex-direction: column; align-items: flex-start; gap: .7em');
+        r('.name', 'font-family: var(--head-font); font-size: 1.4em');
+        r('.amount', 'font-family: var(--head-font); font-size: 2.6em; line-height: 1');
+        r('.amount span', 'font-family: var(--body-font); font-size: .35em; color: var(--muted)');
+        r('.features', 'list-style: none; padding: 0; display: grid; gap: .45em; margin-bottom: .6em');
+        r('.features li::before', 'content: "✓"; color: var(--accent); font-weight: 700; margin-right: .5em');
+        r('.item .btn', 'margin-top: auto');
+        r('.featured', 'background: var(--accent); color: var(--on-accent)');
+        r(['.featured .amount span', '.featured .features li::before'], 'color: inherit');
+        r('.featured .btn', 'background: var(--on-accent); color: var(--accent)');
+        r('.tag', 'font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; border: 1px solid currentColor; padding: .2em .7em; border-radius: 999px');
+        break;
+
+      case 'lightning-calculator':
+        css.note('Calculator');
+        fields();
+        r('.form', 'display: grid; gap: 1em; align-content: start');
+        r('.result', 'display: grid; gap: .5em; align-content: start; justify-items: start');
+        r('.result-label', 'font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: .8em; color: var(--muted)');
+        r('.result-value', 'font-family: var(--head-font); font-size: 3.4em; line-height: 1; color: var(--accent)');
+        r('.line', 'color: var(--muted)');
+        break;
+
+      case 'basket':
+        css.note('Basket');
+        r('.items', 'grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr))');
+        r('.rows', 'list-style: none; padding: 0');
+        r('.rows li', 'display: grid; grid-template-columns: 1fr auto 5em; gap: 1em; padding: .8em 0');
+        r('.rows li + li', 'border-top: 1px solid color-mix(in srgb, var(--text) 18%, transparent)');
+        r('.rows .name', 'font-weight: 700');
+        r('.qty', 'color: var(--muted)');
+        r('.rows .price', 'text-align: right');
+        r('.summary', 'display: grid; gap: .8em; align-content: start');
+        r('.sum', 'display: flex; justify-content: space-between; gap: 1em');
+        r('.total', 'font-family: var(--head-font); font-size: 1.6em');
+        r('.summary .btn', 'justify-content: center');
+        r('.small', 'font-size: .85em; color: var(--muted)');
+        break;
+
+      case 'map-and-hours':
+        css.note('Map and opening hours');
+        r('.map', 'position: relative; min-height: 18em; overflow: hidden; padding: 0; background-color: var(--card); background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--text) 10%, transparent) 0 1px, transparent 1px 32px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--text) 10%, transparent) 0 1px, transparent 1px 32px)');
+        r('.road', 'position: absolute; background: color-mix(in srgb, var(--text) 22%, transparent)');
+        r('.one', 'left: -10%; right: -10%; top: 58%; height: 14px; rotate: -12deg');
+        r('.two', 'top: -10%; bottom: -10%; left: 38%; width: 12px; rotate: 18deg');
+        r('.pin', 'position: absolute; left: 44%; top: 30%; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: .85em; padding: .45em .8em; border-radius: 999px; white-space: nowrap');
+        r('.pin::after', 'content: ""; position: absolute; left: 1em; top: 100%; border: 8px solid transparent; border-top-color: var(--accent)');
+        r('.hours', 'display: grid; gap: 1.2em; align-content: start');
+        r('address', 'font-style: normal; font-weight: 700; line-height: 1.6');
+        r('.row', 'display: flex; justify-content: space-between; gap: 1em; padding: .7em 0');
+        r('.row + .row', 'border-top: 1px solid color-mix(in srgb, var(--text) 18%, transparent)');
+        r('dd', 'color: var(--muted); text-align: right');
+        break;
+
+      case 'team':
+        css.note('People');
+        r('.avatar', 'display: grid; place-items: center; width: 3.4em; height: 3.4em; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-family: var(--head-font); font-size: 1.2em; margin-bottom: .6em');
+        r('.name', 'font-family: var(--head-font); font-size: 1.25em');
+        r('.role', 'color: var(--accent); font-weight: 700; font-size: .9em; margin-top: .2em');
+        r('.line', 'color: var(--muted); margin-top: .5em');
+        break;
+
+      case 'faq':
+        css.note('Questions');
+        r('.items', 'grid-template-columns: 1fr');
+        r('summary', 'cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1em; font-weight: 700; font-size: 1.1em');
+        r('summary::-webkit-details-marker', 'display: none');
+        r('summary::after', 'content: "+"; color: var(--accent); font-family: var(--head-font); font-size: 1.4em; line-height: 1');
+        r('details[open] summary::after', 'content: "–"');
+        r('.line', 'color: var(--muted); margin-top: .6em');
+        break;
+
+      case 'contact-form':
+        css.note('The form');
+        fields();
+        r('.items', 'grid-template-columns: 1fr');
+        r('.form', 'display: grid; gap: 1em; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr))');
+        r('.wide', 'grid-column: 1 / -1');
+        r('.form .btn', 'justify-self: start');
+        break;
+
+      case 'newsletter':
+        css.note('Sign-up');
+        fields();
+        r('.items', 'grid-template-columns: 1fr');
+        r('.signup', 'display: flex; flex-wrap: wrap; align-items: end; gap: .8em');
+        r('.signup .field', 'flex: 1 1 16em');
+        r('.small', 'flex-basis: 100%; font-size: .85em; color: var(--muted)');
+        break;
+
+      case 'footer':
+        css.note('Footer');
+        r('.title', 'font-size: 1.8em');
+        r('address', 'font-style: normal; margin-top: .4em');
+        r('.small', 'font-size: .85em; color: var(--muted)');
+        r('.col-title', 'font-weight: 700; margin-bottom: .6em');
+        r('.col ul', 'list-style: none; padding: 0; display: grid; gap: .4em');
+        r('.col a', 'color: inherit');
+        r('.base', 'grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1em');
+        if (s.layout === 'full-bleed') { r('.title', 'font-size: clamp(2.2em, 9cqi, 6em); line-height: .9'); r('.base', 'padding: 0 calc(24px + 16px * var(--space)) calc(32px * var(--space))'); }
+        break;
+    }
+  }
+
+  function make(s) {
+    var id = s.section;
+    var author = s.author || 'you';
+    var scope = '.c-' + id + '[data-author="' + author + '"]';
+    var css = Css(scope);
+    var r = css.rule, at = css.at;
+    var onAccent = onColour(s.accent);
+
+    css.raw('/* Every rule starts with ' + scope + ', so it only styles this one section. */');
+    css.note('Your colours, fonts and sizes');
+    r('', [
+      '--bg: ' + s.bg, '--text: ' + s.text, '--accent: ' + s.accent, '--on-accent: ' + onAccent,
+      '--muted: color-mix(in srgb, var(--text) 68%, var(--bg))',
+      '--card: color-mix(in srgb, var(--text) 7%, var(--bg))',
+      '--head-font: ' + stack(s.headFont), '--body-font: ' + stack(s.bodyFont),
+      '--radius: ' + s.corners + 'px', '--space: ' + (s.spacing / 100), '--size: ' + (s.size / 100),
+      'position: relative', 'overflow: hidden', 'background: var(--bg)', 'color: var(--text)',
+      'font-family: var(--body-font)', 'font-size: calc(16px * var(--size))', 'line-height: 1.5'
+    ].join(';'));
+    r(['*', '*::before', '*::after'], 'box-sizing: border-box; margin: 0');
+    r(['.title', 'h1', 'h2', 'h3'], 'font-family: var(--head-font); font-weight: 700; line-height: 1.05');
+    r('.wrap', 'position: relative; z-index: 1; display: grid; gap: calc(32px * var(--space)); max-width: 1120px; margin: 0 auto; padding: calc(64px * var(--space)) calc(24px + 16px * var(--space))');
+    r('.head', 'display: grid; gap: .7em; align-content: start');
+    r('.kicker', 'font-size: .8em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent)');
+    r('.title', 'font-size: clamp(1.9em, 5cqi, 3.2em)');
+    r('.lede', 'color: var(--muted); font-size: 1.1em; max-width: 36em');
+    r('.items', 'display: grid; gap: calc(16px * var(--space)); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr))');
+    r('.item', 'background: var(--card); color: var(--text); border-radius: var(--radius); padding: calc(22px * var(--space))');
+    r('.btn', 'display: inline-flex; align-items: center; gap: .4em; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; border: 0; background: var(--accent); color: var(--on-accent); padding: .75em 1.3em; border-radius: calc(var(--radius) * .7)');
+    r('.btn.ghost', 'background: transparent; color: var(--text); box-shadow: inset 0 0 0 2px currentColor');
+
+    css.note('Layout: ' + s.layout);
+    if (s.layout === 'stacked') {
+      r('.head', 'justify-items: center; text-align: center; max-width: 46em; margin-inline: auto');
+    } else if (s.layout === 'split') {
+      r('.wrap', 'max-width: 1240px');
+      at(WIDE, [['.wrap', 'grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: calc(48px * var(--space))']]);
+    } else if (s.layout === 'full-bleed') {
+      r('.wrap', 'max-width: none; padding: 0; gap: 0');
+      r('.head', 'background: var(--accent); color: var(--on-accent); padding: calc(56px * var(--space)) calc(24px + 16px * var(--space))');
+      r(['.head .kicker', '.head .lede', '.head .small', '.head a'], 'color: inherit');
+      r('.head .btn', 'background: var(--on-accent); color: var(--accent)');
+      r('.head .btn.ghost', 'background: transparent; color: inherit');
+      r('.title', 'font-size: clamp(2.6em, 8cqi, 6em); line-height: .92; text-transform: uppercase');
+      r('.body', 'padding: calc(40px * var(--space)) calc(24px + 16px * var(--space))');
+    } else {
+      r('.wrap', 'max-width: 1240px; padding-bottom: calc(96px * var(--space))');
+      r('.head', 'margin-left: 6cqi; max-width: 34em');
+      r('.title', 'font-size: clamp(2.4em, 7cqi, 4.8em); margin-left: -.06em');
+      r('.body', 'position: relative; isolation: isolate');
+      r('.body::before', 'content: ""; position: absolute; z-index: -1; inset: 8% -3% -6% 28%; background: var(--accent); opacity: .22; border-radius: 42% 58% 61% 39% / 45% 40% 60% 55%');
+      r('.items', 'align-items: start; margin-bottom: 2.6em');
+      r('.item:nth-child(3n+1)', 'translate: 0 1.6em');
+      r('.item:nth-child(3n+2)', 'translate: 1.2em -1em');
+      r('.item:nth-child(3n)', 'translate: -.6em 2.6em');
+    }
+
+    sectionCss(s, css);
+
+    var fx = [];
+    if (s.gradient) {
+      css.note('Gradient');
+      r('', 'background: linear-gradient(135deg, var(--bg) 15%, color-mix(in srgb, var(--accent) 50%, var(--bg)) 100%)');
+      r('.btn:not(.ghost)', 'background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--text)))');
+      fx.push('gradient');
+    }
+    if (s.shadow) {
+      css.note('Shadow');
+      r(['.item', '.btn'], 'box-shadow: 0 1px 2px rgb(0 0 0 / .14), 0 14px 32px -10px color-mix(in srgb, var(--text) 45%, transparent)');
+      fx.push('shadow');
+    }
+    if (s.outline) {
+      css.note('Outline');
+      r(['.item', '.btn'], 'outline: 2px solid var(--text); outline-offset: -2px');
+      fx.push('outline');
+    }
+    if (s.grain) {
+      css.note('Grain');
+      r('::before', 'content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .55; background-image: radial-gradient(color-mix(in srgb, var(--text) 45%, transparent) .7px, transparent 1px), radial-gradient(color-mix(in srgb, var(--bg) 70%, transparent) .7px, transparent 1px); background-size: 3px 3px, 5px 5px; background-position: 0 0, 1px 2px');
+      fx.push('grain');
+    }
+    if (s.tilt) {
+      css.note('Tilt');
+      r('.title', 'rotate: -2deg');
+      r('.item:nth-child(odd)', 'rotate: -2.5deg');
+      r('.item:nth-child(even)', 'rotate: 2deg');
+      r('.btn', 'rotate: 3deg');
+      fx.push('tilt');
+    }
+    if (s.wobble) {
+      var kf = id + '-' + author + '-wobble';
+      css.note('Wobble (gentle, and off for people who prefer less motion)');
+      css.raw('@keyframes ' + kf + ' {\n  0%, 100% { transform: rotate(-1.2deg) translateY(0); }\n  50% { transform: rotate(1.2deg) translateY(-3px); }\n}');
+      r(['.item', '.title', '.brand'], 'animation: ' + kf + ' 2.8s ease-in-out infinite');
+      r('.item:nth-child(even)', 'animation-delay: -1.4s');
+      at('@media (prefers-reduced-motion: reduce)', [['*', 'animation: none !important']]);
+      fx.push('wobble');
+    }
+
+    css.note('Small screens');
+    at(NARROW, s.layout === 'full-bleed'
+      ? [['.head', 'padding-inline: calc(16px + 8px * var(--space))'], ['.body', 'padding-inline: calc(16px + 8px * var(--space))']]
+      : [['.wrap', 'padding-inline: calc(16px + 8px * var(--space))'], ['.items > .item:nth-child(n)', 'translate: none']]);
+
+    var cssText = css.text();
+    var attrs = [
+      ['class', 'c-' + id], ['data-author', author], ['data-name', s.name || ''], ['data-section', id],
+      ['data-heading-font', s.headFont], ['data-body-font', s.bodyFont],
+      ['data-background', s.bg], ['data-text', s.text], ['data-accent', s.accent],
+      ['data-layout', s.layout], ['data-corners', s.corners + 'px'], ['data-spacing', s.spacing + '%'], ['data-text-size', s.size + '%'],
+      ['data-effects', fx.join(' ') || 'none']
+    ];
+    var open = '<section\n' + attrs.map(function (a) { return '  ' + a[0] + '="' + e(a[1]) + '"'; }).join('\n') + '>';
+    var html = open + '\n  <div class="wrap">\n' + TEMPLATES[id](D.copy[id] || {}) + '  </div>\n</section>';
+
+    var when = s.when || new Date();
+    var stamp = when.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+    var importLine = '@import "' + fontsUrl([s.headFont, s.bodyFont]) + '";';
+    var section = D.sections.filter(function (x) { return x.id === id; })[0];
+    var part = '<' + '!-- It\'s alive! Section: ' + section.name + ' (' + id + ') | Built by: ' + (s.name || 'someone') + ' | Saved: ' + stamp + ' --' + '>\n' +
+      '<style>\n' + importLine + '\n\n' + cssText + '\n</style>\n' + html;
+
+    return { html: html, css: cssText, part: part, fontsUrl: fontsUrl([s.headFont, s.bodyFont]), scope: scope };
+  }
+
+  root.Maker = { make: make, FONTS: FONTS, LAYOUTS: LAYOUTS, contrast: contrast, onColour: onColour, fontsUrl: fontsUrl };
+})(this);
+
+/*
+  The editor that lives inside every downloaded file.
+  Open the file in a browser: this script reads the marked part, shows the controls
+  and a live preview, and Save downloads a fresh copy of the whole file.
+  Only the marked part ever goes on the website. This script never does.
+*/
+(function (root) {
+  'use strict';
+  var D = root.DECK, M = root.Maker, CHECK = root.ItsAliveCheck;
+  var START = CHECK.START, END = CHECK.END;
+  var CLOSE_STYLE = '</' + 'style>', CLOSE_SCRIPT = '</' + 'script>';
+
+  function sectionInfo(id) {
+    var s = D.sections.filter(function (x) { return x.id === id; })[0];
+    var page = s.page === 'shared' ? 'every page' : 'the ' + D.pages.filter(function (p) { return p.id === s.page; })[0].name + ' page';
+    if (s.page === 'lab') page = 'the Visit the lab page';
+    return { section: s, page: page };
+  }
+
+  function defaults(id, name) {
+    return {
+      section: id, name: name || '', author: 'you',
+      headFont: 'Creepster', bodyFont: 'Inter',
+      bg: '#f5f1e8', text: '#1c1917', accent: '#16a34a',
+      layout: 'stacked', corners: 12, spacing: 100, size: 100,
+      shadow: true, outline: false, grain: false, tilt: false, wobble: false, gradient: false
+    };
+  }
+
+  function slug(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24); }
+  // One file per person: price-table-mary.html. In Chrome and Edge, Save writes over it.
+  // Browsers that cannot do that download a copy ending in -edited instead.
+  function filename(id, name, kind) {
+    return id + (slug(name) ? '-' + slug(name) : '') + (kind ? '-' + kind : '') + '.html';
+  }
+
+  // Keep the editor's own script safe inside a <script> element.
+  function safeScript(js) { return js.replace(/<\/script/gi, '<\\/script').replace(/<\!--/g, '<\\!--'); }
+
+  function assemble(o) {
+    var info = sectionInfo(o.section);
+    return '<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<title>' + info.section.name + ' | It\'s alive! editor</title>\n' +
+      '<style id="ia-editor-css">\n' + o.css.trim() + '\n' + CLOSE_STYLE + '\n</head>\n<body class="ia">\n' +
+      '<' + '!-- Open this file in a web browser to edit your section, then press Save.\n' +
+      '     Only the part between the two its-alive:part comments goes on the website. --' + '>\n' +
+      START + '\n' + o.part.trim() + '\n' + END + '\n' +
+      '<script id="ia-editor-js">\n' + safeScript(o.js.trim()) + '\n' + CLOSE_SCRIPT + '\n</body>\n</html>\n';
+  }
+
+  var fileHandle = null;
+  // The name of the file this editor was opened from, so Save can suggest writing over it.
+  function ownName() {
+    try { var n = decodeURIComponent(location.pathname.split('/').pop() || ''); return /\.html?$/i.test(n) ? n : ''; } catch (e) { return ''; }
+  }
+
+  function download(text, name) {
+    var blob = new Blob([text], { type: 'text/html' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+
+  // ---------- The editor UI ----------
+
+  function readSettings() {
+    var el = document.querySelector('section[class^="c-"], section[class*=" c-"]');
+    if (!el) return null;
+    var id = (el.className.match(/\bc-([a-z-]+)/) || [])[1];
+    var d = el.dataset, s = defaults(id);
+    var fx = (d.effects || '').split(/\s+/);
+    var num = function (v, fallback) { var n = parseFloat(v); return isNaN(n) ? fallback : n; };
+    var hex = function (v, fallback) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v : fallback; };
+    var fontOk = function (f, fallback) { return M.FONTS.some(function (x) { return x.name === f; }) ? f : fallback; };
+    s.name = d.name || '';
+    s.headFont = fontOk(d.headingFont, s.headFont);
+    s.bodyFont = fontOk(d.bodyFont, s.bodyFont);
+    s.bg = hex(d.background, s.bg); s.text = hex(d.text, s.text); s.accent = hex(d.accent, s.accent);
+    s.layout = M.LAYOUTS.indexOf(d.layout) !== -1 ? d.layout : s.layout;
+    s.corners = num(d.corners, s.corners); s.spacing = num(d.spacing, s.spacing); s.size = num(d.textSize, s.size);
+    ['shadow', 'outline', 'grain', 'tilt', 'wobble', 'gradient'].forEach(function (k) { s[k] = fx.indexOf(k) !== -1; });
+    return s;
+  }
+
+  function fontOptions() {
+    var groups = {};
+    M.FONTS.forEach(function (f) { (groups[f.group] = groups[f.group] || []).push(f.name); });
+    return Object.keys(groups).map(function (g) {
+      return '<optgroup label="' + g + '">' + groups[g].map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+  }
+
+  function lower(n) { return n === n.toUpperCase() ? n : n.toLowerCase(); }
+
+  function ui(info) {
+    var sw = function (id, label) { return '<label class="ia-switch-row"><span>' + label + '</span><input class="ia-switch" type="checkbox" role="switch" id="' + id + '"></label>'; };
+    var col = function (id, label) { return '<label class="ia-colour"><span class="ia-swatch"><input type="color" id="' + id + '"></span><span class="ia-colour-name">' + label + '</span><span class="ia-colour-hex" data-for="' + id + '"></span></label>'; };
+    var sl = function (id, label, min, max, step) { return '<div class="ia-slider-field"><div class="ia-slider-top"><label class="ia-label" for="' + id + '">' + label + '</label><span class="ia-value" id="' + id + 'Value"></span></div><input class="ia-slider" type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '"></div>'; };
+    return '' +
+      '<header class="ia-top"><span class="ia-logo"><span class="ia-logo-mark">⚡</span><span class="ia-logo-text">It\'s alive!</span></span>' +
+      '<p class="ia-building">You\'re building: <strong>' + info.section.name + '</strong> on ' + info.page + '</p></header>' +
+      '<div class="ia-layout"><aside class="ia-panel" aria-label="Controls">' +
+        '<div class="ia-card"><div class="ia-field"><label class="ia-label" for="name">Your name</label><input class="ia-input" id="name" autocomplete="name" placeholder="e.g. Mary"><p class="ia-hint">Shown on the site as the builder of this ' + info.section.name.toLowerCase() + '.</p></div></div>' +
+        '<div class="ia-card"><h2 class="ia-card-title">Type</h2>' +
+          '<div class="ia-field"><label class="ia-label" for="headFont">Heading font</label><select class="ia-select" id="headFont">' + fontOptions() + '</select></div>' +
+          '<div class="ia-field"><label class="ia-label" for="bodyFont">Body font</label><select class="ia-select" id="bodyFont">' + fontOptions() + '</select></div></div>' +
+        '<div class="ia-card"><h2 class="ia-card-title">Colour</h2><div class="ia-colours">' + col('bg', 'Background') + col('text', 'Text') + col('accent', 'Accent') + '</div><p class="ia-hint" id="contrastHint"></p></div>' +
+        '<div class="ia-card"><h2 class="ia-card-title">Layout</h2>' +
+          '<div class="ia-segmented" role="radiogroup" aria-label="Layout" id="layout">' +
+            M.LAYOUTS.map(function (l) { return '<button type="button" role="radio" data-value="' + l + '">' + (l.charAt(0).toUpperCase() + l.slice(1)) + '</button>'; }).join('') + '</div>' +
+          sl('corners', 'Corners', 0, 40, 1) + sl('spacing', 'Spacing', 50, 200, 5) + sl('size', 'Text size', 80, 140, 5) + '</div>' +
+        '<div class="ia-card"><h2 class="ia-card-title">Effects</h2><div class="ia-switches">' +
+          sw('shadow', 'Shadow') + sw('outline', 'Outline') + sw('grain', 'Grain') + sw('tilt', 'Tilt') + sw('wobble', 'Wobble') + sw('gradient', 'Gradient') + '</div></div>' +
+        '<div class="ia-actions">' +
+          '<button class="ia-btn ia-btn-outline ia-btn-block" type="button" id="randomise"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="8.5" cy="15.5" r="1"/></svg>Randomise</button>' +
+          '<button class="ia-btn ia-btn-primary ia-btn-block" type="button" id="save">Save ' + lower(info.section.name) + '</button>' +
+          '<p class="ia-hint" id="saveHint" style="text-align:center">' + (window.showSaveFilePicker ? 'The first time, choose <b>Replace</b>. After that, Save updates this same file.' : 'Saves a copy ending in <b>-edited</b> to your Downloads.') + '</p>' +
+        '</div>' +
+      '</aside>' +
+      '<main class="ia-stage"><div class="ia-stage-bar">' +
+        '<div class="ia-tabs" role="tablist" aria-label="View"><button type="button" role="tab" id="tabPreview" aria-selected="true">Preview</button><button type="button" role="tab" id="tabCode" aria-selected="false">Code</button></div>' +
+        '<div class="ia-tabs" role="radiogroup" aria-label="Preview width" id="widths"><button type="button" role="radio" data-value="desktop" aria-checked="true">Desktop</button><button type="button" role="radio" data-value="mobile" aria-checked="false">Mobile</button></div>' +
+      '</div>' +
+      '<div class="ia-canvas" id="canvas"><div class="ia-frame" id="frame"><div class="ia-slot" id="preview"></div></div></div>' +
+      '<div class="ia-code" id="code" hidden><p class="ia-hint">This is the part that goes on the website. The <code>&lt;style&gt;</code> says how it looks. The <code>&lt;section&gt;</code> says what is in it. Everything else in the file is the editor you are using now.</p><pre><code id="codeText"></code></pre></div>' +
+      '</main></div>' +
+      '<dialog class="ia-dialog" id="done" aria-labelledby="doneTitle"><form method="dialog"><button class="ia-close" aria-label="Close">×</button></form>' +
+        '<h2 class="ia-dialog-title" id="doneTitle">Saved! Now send it to GitHub</h2>' +
+        '<p class="ia-dialog-sub">Your design is saved in <code id="doneFile"></code>.</p>' +
+        '<ol class="ia-steps">' +
+          '<li><span class="ia-step-num">1</span><div><strong>Open the upload page</strong><p>Sign in to GitHub if it asks.</p><a class="ia-btn ia-btn-primary ia-btn-sm" href="' + D.uploadUrl + '" target="_blank" rel="noopener">Open the upload page</a></div></li>' +
+          '<li><span class="ia-step-num">2</span><div><strong>Drop your file in</strong><p>Drag <code id="doneFile2"></code> from Downloads onto the page.</p></div></li>' +
+          '<li><span class="ia-step-num">3</span><div><strong>Propose changes, then create the pull request</strong><p>Click <b>Commit changes</b> or <b>Propose changes</b>. If GitHub asks, choose <b>Create a new branch for this commit and start a pull request</b>. On the next page, click <b>Create pull request</b>.</p></div></li>' +
+        '</ol>' +
+        '<p class="ia-foot">A robot checks your file in about 30 seconds. If it passes, the robot merges it and your section is live about a minute later. If not, it leaves a comment that says how to fix it.</p>' +
+      '</dialog>';
+  }
+
+  function start() {
+    var s = readSettings();
+    if (!s) return;
+    var info = sectionInfo(s.section);
+    var css = document.getElementById('ia-editor-css').textContent;
+    var js = document.getElementById('ia-editor-js').textContent;
+    var me = document.getElementById('ia-editor-js');
+
+    // Take the part off the page; the preview shows it instead.
+    Array.prototype.slice.call(document.body.childNodes).forEach(function (n) { if (n !== me) n.remove(); });
+    document.body.className = 'ia';
+    document.body.insertAdjacentHTML('afterbegin', ui(info));
+    var $ = function (id) { return document.getElementById(id); };
+
+    var fontLinks = {};
+    function loadFont(name) {
+      if (fontLinks[name]) return;
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = M.fontsUrl([name]);
+      document.head.appendChild(l);
+      fontLinks[name] = l;
+    }
+    loadFont('Inter');
+
+    function sync() {
+      $('name').value = s.name;
+      $('headFont').value = s.headFont; $('bodyFont').value = s.bodyFont;
+      ['bg', 'text', 'accent'].forEach(function (k) { $(k).value = s[k]; $(k).parentNode.style.background = s[k]; document.querySelector('[data-for="' + k + '"]').textContent = s[k]; });
+      Array.prototype.forEach.call($('layout').children, function (b) { b.setAttribute('aria-checked', String(b.dataset.value === s.layout)); });
+      [['corners', 'px'], ['spacing', '%'], ['size', '%']].forEach(function (p) {
+        var el = $(p[0]);
+        el.value = s[p[0]];
+        el.style.setProperty('--pct', ((s[p[0]] - el.min) / (el.max - el.min) * 100) + '%');
+        $(p[0] + 'Value').textContent = s[p[0]] + p[1];
+      });
+      ['shadow', 'outline', 'grain', 'tilt', 'wobble', 'gradient'].forEach(function (k) { $(k).checked = s[k]; });
+      var c = M.contrast(s.bg, s.text);
+      $('contrastHint').textContent = 'Text contrast ' + c.toFixed(1) + ':1. ' + (c >= 4.5 ? 'Easy to read.' : 'Hard to read, try more contrast.');
+      $('contrastHint').className = 'ia-hint ' + (c >= 4.5 ? 'ok' : 'warn');
+    }
+
+    function render() {
+      loadFont(s.headFont); loadFont(s.bodyFont);
+      var out = M.make(s);
+      $('preview').innerHTML = '<style>' + out.css + CLOSE_STYLE + out.html;
+      $('codeText').textContent = out.part;
+      return out;
+    }
+    function update() { sync(); render(); }
+
+    $('name').addEventListener('input', function (e) { s.name = e.target.value.slice(0, 40); render(); });
+    ['headFont', 'bodyFont'].forEach(function (k) { $(k).addEventListener('change', function (e) { s[k] = e.target.value; update(); }); });
+    ['bg', 'text', 'accent'].forEach(function (k) { $(k).addEventListener('input', function (e) { s[k] = e.target.value; update(); }); });
+    ['corners', 'spacing', 'size'].forEach(function (k) { $(k).addEventListener('input', function (e) { s[k] = Number(e.target.value); update(); }); });
+    ['shadow', 'outline', 'grain', 'tilt', 'wobble', 'gradient'].forEach(function (k) { $(k).addEventListener('change', function (e) { s[k] = e.target.checked; update(); }); });
+    $('layout').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { s.layout = b.dataset.value; update(); } });
+    $('widths').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      Array.prototype.forEach.call($('widths').children, function (x) { x.setAttribute('aria-checked', String(x === b)); });
+      $('frame').classList.toggle('mobile', b.dataset.value === 'mobile');
+    });
+    function tab(code) {
+      $('tabPreview').setAttribute('aria-selected', String(!code)); $('tabCode').setAttribute('aria-selected', String(code));
+      $('canvas').hidden = code; $('code').hidden = !code;
+    }
+    $('tabPreview').addEventListener('click', function () { tab(false); });
+    $('tabCode').addEventListener('click', function () { tab(true); });
+    $('preview').addEventListener('click', function (e) { if (e.target.closest('a')) e.preventDefault(); });
+
+    $('randomise').addEventListener('click', function () { randomise(s); update(); });
+
+    $('save').addEventListener('click', function () {
+      var out = render();
+      var file = assemble({ section: s.section, css: css, js: js, part: out.part });
+      var check = CHECK.prepare(file, 'you');
+      if (check.problems.length) {
+        $('saveHint').textContent = 'Something is off: ' + check.problems[0].title + '. Try Randomise, then Save.';
+        $('saveHint').className = 'ia-hint warn';
+        return;
+      }
+      var done = function (name, how) {
+        $('doneFile').textContent = name; $('doneFile2').textContent = name;
+        $('saveHint').textContent = how + ' ' + name + '. The robot\'s checks pass.';
+        $('saveHint').className = 'ia-hint ok';
+        if ($('done').showModal) $('done').showModal();
+      };
+      var fallback = function () {
+        var name = filename(s.section, s.name, 'edited');
+        download(file, name);
+        done(name, 'Saved a copy:');
+      };
+      if (!window.showSaveFilePicker) return fallback();
+      // Chrome and Edge: ask once where to save (this same file), then write over it every time.
+      (fileHandle ? Promise.resolve(fileHandle) : window.showSaveFilePicker({
+        suggestedName: ownName() || filename(s.section, s.name),
+        startIn: 'downloads',
+        types: [{ description: 'Web page', accept: { 'text/html': ['.html'] } }]
+      })).then(function (h) {
+        fileHandle = h;
+        return h.createWritable().then(function (w) { return w.write(file).then(function () { return w.close(); }); }).then(function () { return h.name; });
+      }).then(function (name) { done(name, 'Saved over'); })
+        .catch(function (err) {
+          if (err && err.name === 'AbortError') {
+            $('saveHint').textContent = 'Not saved. Press Save and choose Replace to keep your changes.';
+            $('saveHint').className = 'ia-hint warn';
+            return;
+          }
+          fileHandle = null;
+          fallback();
+        });
+    });
+
+    update();
+    if (!s.name) $('name').focus();
+  }
+
+  // ---------- Randomise ----------
+  function hsl(h, s, l) {
+    s /= 100; l /= 100;
+    var k = function (n) { return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l);
+    var f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); };
+    return '#' + [f(0), f(8), f(4)].map(function (x) { return Math.round(x * 255).toString(16).padStart(2, '0'); }).join('');
+  }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function rand(min, max, step) { return Math.round((min + Math.random() * (max - min)) / step) * step; }
+  function randomise(s) {
+    var bodyFonts = M.FONTS.filter(function (f) { return ['Serif', 'Sans', 'Mono', 'Handwritten'].indexOf(f.group) !== -1; });
+    s.headFont = pick(M.FONTS).name;
+    s.bodyFont = pick(bodyFonts).name;
+    for (var tries = 0; tries < 40; tries++) {
+      var dark = Math.random() < 0.45, h = Math.random() * 360;
+      s.bg = dark ? hsl(h, rand(10, 60, 1), rand(6, 20, 1)) : hsl(h, rand(15, 90, 1), rand(82, 97, 1));
+      s.text = dark ? hsl(h + rand(-30, 30, 1), rand(10, 40, 1), rand(88, 98, 1)) : hsl(h + rand(-30, 30, 1), rand(10, 50, 1), rand(6, 18, 1));
+      s.accent = hsl(h + rand(90, 270, 1), rand(65, 100, 1), rand(42, 62, 1));
+      if (M.contrast(s.bg, s.text) >= 7) break;
+    }
+    s.layout = pick(M.LAYOUTS);
+    s.corners = rand(0, 40, 1); s.spacing = rand(60, 180, 5); s.size = rand(85, 130, 5);
+    ['shadow', 'outline', 'grain', 'tilt', 'wobble', 'gradient'].forEach(function (k) { s[k] = Math.random() < 0.35; });
+  }
+
+  root.ItsAliveEditor = { assemble: assemble, defaults: defaults, filename: filename, download: download, sectionInfo: sectionInfo };
+
+  if (typeof document !== 'undefined' && document.currentScript && document.currentScript.id === 'ia-editor-js') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+  }
+})(this);
+</script>
+</body>
+</html>
