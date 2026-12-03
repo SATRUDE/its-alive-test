@@ -28,9 +28,10 @@
   }
 
   function slug(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24); }
-  // The starting file ends in START, every save ends in UPLOAD-THIS, so nobody uploads the untouched one.
+  // One file per person: price-table-mary.html. In Chrome and Edge, Save writes over it.
+  // Browsers that cannot do that download a copy ending in -edited instead.
   function filename(id, name, kind) {
-    return id + (slug(name) ? '-' + slug(name) : '') + '-' + (kind || 'UPLOAD-THIS') + '.html';
+    return id + (slug(name) ? '-' + slug(name) : '') + (kind ? '-' + kind : '') + '.html';
   }
 
   // Keep the editor's own script safe inside a <script> element.
@@ -46,6 +47,12 @@
       '     Only the part between the two its-alive:part comments goes on the website. --' + '>\n' +
       START + '\n' + o.part.trim() + '\n' + END + '\n' +
       '<script id="ia-editor-js">\n' + safeScript(o.js.trim()) + '\n' + CLOSE_SCRIPT + '\n</body>\n</html>\n';
+  }
+
+  var fileHandle = null;
+  // The name of the file this editor was opened from, so Save can suggest writing over it.
+  function ownName() {
+    try { var n = decodeURIComponent(location.pathname.split('/').pop() || ''); return /\.html?$/i.test(n) ? n : ''; } catch (e) { return ''; }
   }
 
   function download(text, name) {
@@ -111,7 +118,7 @@
         '<div class="ia-actions">' +
           '<button class="ia-btn ia-btn-outline ia-btn-block" type="button" id="randomise"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="8.5" cy="15.5" r="1"/></svg>Randomise</button>' +
           '<button class="ia-btn ia-btn-primary ia-btn-block" type="button" id="save">Save ' + lower(info.section.name) + '</button>' +
-          '<p class="ia-hint" id="saveHint" style="text-align:center">Saves your design to your Downloads as a file ending in UPLOAD-THIS.</p>' +
+          '<p class="ia-hint" id="saveHint" style="text-align:center">' + (window.showSaveFilePicker ? 'The first time, choose <b>Replace</b>. After that, Save updates this same file.' : 'Saves a copy ending in <b>-edited</b> to your Downloads.') + '</p>' +
         '</div>' +
       '</aside>' +
       '<main class="ia-stage"><div class="ia-stage-bar">' +
@@ -123,10 +130,10 @@
       '</main></div>' +
       '<dialog class="ia-dialog" id="done" aria-labelledby="doneTitle"><form method="dialog"><button class="ia-close" aria-label="Close">×</button></form>' +
         '<h2 class="ia-dialog-title" id="doneTitle">Saved! Now send it to GitHub</h2>' +
-        '<p class="ia-dialog-sub">Your file <code id="doneFile"></code> is in your Downloads folder.</p>' +
+        '<p class="ia-dialog-sub">Your design is saved in <code id="doneFile"></code>.</p>' +
         '<ol class="ia-steps">' +
           '<li><span class="ia-step-num">1</span><div><strong>Open the upload page</strong><p>Sign in to GitHub if it asks.</p><a class="ia-btn ia-btn-primary ia-btn-sm" href="' + D.uploadUrl + '" target="_blank" rel="noopener">Open the upload page</a></div></li>' +
-          '<li><span class="ia-step-num">2</span><div><strong>Drop your file in</strong><p>Drag <code id="doneFile2"></code> from Downloads onto the page. Not the one ending in START: that is the file before your changes.</p></div></li>' +
+          '<li><span class="ia-step-num">2</span><div><strong>Drop your file in</strong><p>Drag <code id="doneFile2"></code> from Downloads onto the page.</p></div></li>' +
           '<li><span class="ia-step-num">3</span><div><strong>Propose changes, then create the pull request</strong><p>Click <b>Commit changes</b> or <b>Propose changes</b>. If GitHub asks, choose <b>Create a new branch for this commit and start a pull request</b>. On the next page, click <b>Create pull request</b>.</p></div></li>' +
         '</ol>' +
         '<p class="ia-foot">A robot checks your file in about 30 seconds. If it passes, the robot merges it and your section is live about a minute later. If not, it leaves a comment that says how to fix it.</p>' +
@@ -214,12 +221,36 @@
         $('saveHint').className = 'ia-hint warn';
         return;
       }
-      var name = filename(s.section, s.name, 'UPLOAD-THIS');
-      download(file, name);
-      $('doneFile').textContent = name; $('doneFile2').textContent = name;
-      $('saveHint').textContent = 'Saved ' + name + '. The robot\'s checks pass.';
-      $('saveHint').className = 'ia-hint ok';
-      if ($('done').showModal) $('done').showModal();
+      var done = function (name, how) {
+        $('doneFile').textContent = name; $('doneFile2').textContent = name;
+        $('saveHint').textContent = how + ' ' + name + '. The robot\'s checks pass.';
+        $('saveHint').className = 'ia-hint ok';
+        if ($('done').showModal) $('done').showModal();
+      };
+      var fallback = function () {
+        var name = filename(s.section, s.name, 'edited');
+        download(file, name);
+        done(name, 'Saved a copy:');
+      };
+      if (!window.showSaveFilePicker) return fallback();
+      // Chrome and Edge: ask once where to save (this same file), then write over it every time.
+      (fileHandle ? Promise.resolve(fileHandle) : window.showSaveFilePicker({
+        suggestedName: ownName() || filename(s.section, s.name),
+        startIn: 'downloads',
+        types: [{ description: 'Web page', accept: { 'text/html': ['.html'] } }]
+      })).then(function (h) {
+        fileHandle = h;
+        return h.createWritable().then(function (w) { return w.write(file).then(function () { return w.close(); }); }).then(function () { return h.name; });
+      }).then(function (name) { done(name, 'Saved over'); })
+        .catch(function (err) {
+          if (err && err.name === 'AbortError') {
+            $('saveHint').textContent = 'Not saved. Press Save and choose Replace to keep your changes.';
+            $('saveHint').className = 'ia-hint warn';
+            return;
+          }
+          fileHandle = null;
+          fallback();
+        });
     });
 
     update();
