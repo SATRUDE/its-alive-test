@@ -56,11 +56,14 @@
     return t.innerHTML;
   }
 
+  function wireBadge(id) {
+    return '<span class="ia-sec">' + esc(info(id).name) + '</span><span class="ia-count">Not built yet</span>';
+  }
   function badge(id, entries, i) {
     var e = entries[i];
     var who = (e.name ? esc(e.name) + ', ' : '') + '@' + esc(e.author);
     var href = e.pr ? REPO + '/pull/' + e.pr : REPO + '/commit/' + e.sha;
-    return '<span>Built by <a href="' + href + '" target="_blank" rel="noopener">' + who + '</a></span>' +
+    return '<span class="ia-sec">' + esc(info(id).name) + '</span><span>Built by <a href="' + href + '" target="_blank" rel="noopener">' + who + '</a></span>' +
       (entries.length > 1 ? '<span class="ia-count">' + (i + 1) + ' of ' + entries.length + '</span><button type="button" class="ia-next" data-next="' + id + '">Next version</button>' : '');
   }
 
@@ -72,7 +75,8 @@
     if (!entries.length) {
       slot.classList.add('is-empty');
       part.innerHTML = placeholder(id);
-      b.hidden = true;
+      b.innerHTML = wireBadge(id);
+      b.hidden = false;
       return Promise.resolve();
     }
     if (shown[id] === undefined || shown[id] >= entries.length) shown[id] = entries.length - 1;
@@ -88,7 +92,8 @@
       delete files[url];
       slot.classList.add('is-empty');
       part.innerHTML = placeholder(id);
-      b.hidden = true;
+      b.innerHTML = wireBadge(id);
+      b.hidden = false;
     });
   }
 
