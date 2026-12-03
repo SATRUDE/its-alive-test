@@ -1,0 +1,292 @@
+<!-- its-alive:meta {"section":"product-grid","author":"SATRUDE","name":"Trude","sha":"477c47cc5cdfb173ab087b40ea97940247f60806","merged":"2026-12-03T11:46:59.760Z"} -->
+<!-- It's alive! Section: Product grid (product-grid) | Built by: Trude | Saved: 2026-12-03 11:46 UTC -->
+<style>
+@import "https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Playfair+Display:wght@400;700&display=swap";
+
+/* Every rule starts with .c-product-grid[data-author="SATRUDE"], so it only styles this one section. */
+
+/* Your colours, fonts and sizes */
+.c-product-grid[data-author="SATRUDE"] {
+  --bg: #36172e;
+  --text: #eee7e9;
+  --accent: #97dc4c;
+  --on-accent: #111111;
+  --muted: color-mix(in srgb, var(--text) 68%, var(--bg));
+  --card: color-mix(in srgb, var(--text) 7%, var(--bg));
+  --head-font: 'Instrument Serif', serif;
+  --body-font: 'Playfair Display', serif;
+  --radius: 21px;
+  --space: 0.95;
+  --size: 1.05;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: calc(16px * var(--size));
+  line-height: 1.5;
+}
+.c-product-grid[data-author="SATRUDE"] *,
+.c-product-grid[data-author="SATRUDE"] *::before,
+.c-product-grid[data-author="SATRUDE"] *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+.c-product-grid[data-author="SATRUDE"] .title,
+.c-product-grid[data-author="SATRUDE"] h1,
+.c-product-grid[data-author="SATRUDE"] h2,
+.c-product-grid[data-author="SATRUDE"] h3 {
+  font-family: var(--head-font);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.c-product-grid[data-author="SATRUDE"] .wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: calc(32px * var(--space));
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(64px * var(--space)) calc(24px + 16px * var(--space));
+}
+.c-product-grid[data-author="SATRUDE"] .head {
+  display: grid;
+  gap: .7em;
+  align-content: start;
+}
+.c-product-grid[data-author="SATRUDE"] .kicker {
+  font-size: .8em;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.c-product-grid[data-author="SATRUDE"] .title {
+  font-size: clamp(1.9em, 5cqi, 3.2em);
+}
+.c-product-grid[data-author="SATRUDE"] .lede {
+  color: var(--muted);
+  font-size: 1.1em;
+  max-width: 36em;
+}
+.c-product-grid[data-author="SATRUDE"] .items {
+  display: grid;
+  gap: calc(16px * var(--space));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+}
+.c-product-grid[data-author="SATRUDE"] .item {
+  background: var(--card);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: calc(22px * var(--space));
+}
+.c-product-grid[data-author="SATRUDE"] .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: .75em 1.3em;
+  border-radius: calc(var(--radius) * .7);
+}
+.c-product-grid[data-author="SATRUDE"] .btn.ghost {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* Layout: off-grid */
+.c-product-grid[data-author="SATRUDE"] .wrap {
+  max-width: 1240px;
+  padding-bottom: calc(96px * var(--space));
+}
+.c-product-grid[data-author="SATRUDE"] .head {
+  margin-left: 6cqi;
+  max-width: 34em;
+}
+.c-product-grid[data-author="SATRUDE"] .title {
+  font-size: clamp(2.4em, 7cqi, 4.8em);
+  margin-left: -.06em;
+}
+.c-product-grid[data-author="SATRUDE"] .body {
+  position: relative;
+  isolation: isolate;
+}
+.c-product-grid[data-author="SATRUDE"] .body::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 8% -3% -6% 28%;
+  background: var(--accent);
+  opacity: .22;
+  border-radius: 42% 58% 61% 39% / 45% 40% 60% 55%;
+}
+.c-product-grid[data-author="SATRUDE"] .items {
+  align-items: start;
+  margin-bottom: 2.6em;
+}
+.c-product-grid[data-author="SATRUDE"] .item:nth-child(3n+1) {
+  translate: 0 1.6em;
+}
+.c-product-grid[data-author="SATRUDE"] .item:nth-child(3n+2) {
+  translate: 1.2em -1em;
+}
+.c-product-grid[data-author="SATRUDE"] .item:nth-child(3n) {
+  translate: -.6em 2.6em;
+}
+
+/* Product cards */
+.c-product-grid[data-author="SATRUDE"] .item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .6em;
+}
+.c-product-grid[data-author="SATRUDE"] .icon {
+  font-size: 2.2em;
+  line-height: 1;
+  width: 1.8em;
+  height: 1.8em;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: calc(var(--radius) * .8);
+}
+.c-product-grid[data-author="SATRUDE"] .name {
+  font-family: var(--head-font);
+  font-size: 1.35em;
+  line-height: 1.1;
+}
+.c-product-grid[data-author="SATRUDE"] .line {
+  color: var(--muted);
+}
+.c-product-grid[data-author="SATRUDE"] .price {
+  font-weight: 700;
+  font-size: 1.15em;
+  margin-top: auto;
+  padding-top: .4em;
+}
+.c-product-grid[data-author="SATRUDE"] .tag {
+  font-size: .72em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: .25em .7em;
+  border-radius: 999px;
+}
+
+/* Outline */
+.c-product-grid[data-author="SATRUDE"] .item,
+.c-product-grid[data-author="SATRUDE"] .btn {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+/* Wobble (gentle, and off for people who prefer less motion) */
+@keyframes product-grid-SATRUDE-wobble {
+  0%, 100% { transform: rotate(-1.2deg) translateY(0); }
+  50% { transform: rotate(1.2deg) translateY(-3px); }
+}
+.c-product-grid[data-author="SATRUDE"] .item,
+.c-product-grid[data-author="SATRUDE"] .title,
+.c-product-grid[data-author="SATRUDE"] .brand {
+  animation: product-grid-SATRUDE-wobble 2.8s ease-in-out infinite;
+}
+.c-product-grid[data-author="SATRUDE"] .item:nth-child(even) {
+  animation-delay: -1.4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-product-grid[data-author="SATRUDE"] * {
+    animation: none !important;
+  }
+}
+
+/* Small screens */
+@container (max-width: 640px) {
+  .c-product-grid[data-author="SATRUDE"] .wrap {
+    padding-inline: calc(16px + 8px * var(--space));
+  }
+  .c-product-grid[data-author="SATRUDE"] .items > .item:nth-child(n) {
+    translate: none;
+  }
+}
+</style>
+<section
+  class="c-product-grid"
+  data-author="SATRUDE"
+  data-name="Trude"
+  data-section="product-grid"
+  data-heading-font="Instrument Serif"
+  data-body-font="Playfair Display"
+  data-background="#36172e"
+  data-text="#eee7e9"
+  data-accent="#97dc4c"
+  data-layout="off-grid"
+  data-corners="21px"
+  data-spacing="95%"
+  data-text-size="105%"
+  data-effects="outline wobble">
+  <div class="wrap">
+    <header class="head">
+      <p class="kicker">All parts</p>
+      <h2 class="title">Pick a part, any part</h2>
+      <p class="lede">We had twelve. Then a supply issue. Now we have six.</p>
+    </header>
+    <div class="body">
+      <div class="items">
+        <article class="item">
+          <span class="icon" aria-hidden="true">🧠</span>
+          <span class="tag">Bestseller</span>
+          <h3 class="name">The Starter Kit</h3>
+          <p class="line">One of everything. Some assembly required.</p>
+          <p class="price">€1,818</p>
+          <button class="btn" type="button">Add to basket</button>
+        </article>
+        <article class="item">
+          <span class="icon" aria-hidden="true">⚡</span>
+          <span class="tag">New</span>
+          <h3 class="name">Lightning on Demand</h3>
+          <p class="line">Booked by the bolt. Storms not included.</p>
+          <p class="price">€121 a bolt</p>
+          <button class="btn" type="button">Add to basket</button>
+        </article>
+        <article class="item">
+          <span class="icon" aria-hidden="true">🔥</span>
+          <h3 class="name">The Village Plan</h3>
+          <p class="line">Torches and pitchforks handled by our team.</p>
+          <p class="price">€49 a month</p>
+          <button class="btn" type="button">Add to basket</button>
+        </article>
+        <article class="item">
+          <span class="icon" aria-hidden="true">🖐</span>
+          <h3 class="name">A Spare Pair of Hands</h3>
+          <p class="line">Left and right. Usually.</p>
+          <p class="price">€240</p>
+          <button class="btn" type="button">Add to basket</button>
+        </article>
+        <article class="item">
+          <span class="icon" aria-hidden="true">🔩</span>
+          <h3 class="name">Neck Bolts (set of two)</h3>
+          <p class="line">Galvanised steel. Fits most necks.</p>
+          <p class="price">€35</p>
+          <button class="btn" type="button">Add to basket</button>
+        </article>
+        <article class="item">
+          <span class="icon" aria-hidden="true">🫀</span>
+          <span class="tag">Last one</span>
+          <h3 class="name">A Heart, Still Warm</h3>
+          <p class="line">Beats like new. Mostly in time.</p>
+          <p class="price">€650</p>
+          <button class="btn" type="button">Add to basket</button>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
