@@ -50,10 +50,6 @@
     t.appendChild(clean(wires[id]));
     return t.innerHTML;
   }
-  function wireBadge(id) {
-    return '<span>' + esc(info(id).name) + '</span><span class="ia-count">Not built yet</span>' +
-      '<a href="' + BASE + 'builder/">Build it</a>';
-  }
 
   function badge(id, entries, i) {
     var e = entries[i];
@@ -71,8 +67,7 @@
     if (!entries.length) {
       slot.classList.add('is-empty');
       part.innerHTML = placeholder(id);
-      b.innerHTML = wireBadge(id);
-      b.hidden = false;
+      b.hidden = true;
       return Promise.resolve();
     }
     if (shown[id] === undefined || shown[id] >= entries.length) shown[id] = entries.length - 1;
@@ -88,7 +83,7 @@
       delete files[url];
       slot.classList.add('is-empty');
       part.innerHTML = placeholder(id);
-      b.innerHTML = wireBadge(id);
+      b.hidden = true;
     });
   }
 
