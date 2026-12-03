@@ -166,3 +166,5 @@ body.ia { background: var(--ia-page); color: var(--ia-fg); font: 14px/1.5 var(--
 #inviteText.warn { color: var(--ia-warn); }
 .ia-invite-fix { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .ia-invite-fix .ia-input { flex: 1 1 180px; width: auto; }
+#liveText.ok { color: var(--ia-ok); }
+.ia-live-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

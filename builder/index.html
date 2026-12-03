@@ -60,8 +60,11 @@
           <li><span class="ia-step-num">4</span><div><strong>Upload it to GitHub</strong>
             <p>Open the upload page, drop in your file and click <b>Commit changes</b>.</p>
             <a class="ia-btn ia-btn-outline ia-btn-sm" id="uploadLink" target="_blank" rel="noopener">Open the upload page</a></div></li>
+          <li id="liveStep"><span class="ia-step-num">5</span><div><strong>See it alive</strong>
+            <p id="liveText">Waiting for your upload. This updates by itself.</p>
+            <div class="ia-live-actions" id="liveActions" hidden><a class="ia-btn ia-btn-primary ia-btn-sm" id="liveLink" target="_blank" rel="noopener">See it on the site</a><button class="ia-btn ia-btn-outline ia-btn-sm" type="button" id="liveCopy">Copy link</button></div></div></li>
         </ol>
-        <p class="ia-foot">A robot checks your file in about 30 seconds. If it passes, your part comes alive on the site a minute later.</p>
+        <p class="ia-foot">A robot checks your file in about 30 seconds. If it passes, your part comes alive on the site a minute later. If not, it comments on your commit on GitHub to say what to fix.</p>
       </div>
 
     </section>

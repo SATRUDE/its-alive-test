@@ -123,6 +123,29 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function cleanLogin(v) { return String(v || '').trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/\/.*$/, '').slice(0, 39); }
 
+  // Step 5: watch the site's list of parts until this person's part is on it.
+  function sectionUrl(id) {
+    var s = D.sections.filter(function (x) { return x.id === id; })[0];
+    return D.site + (s.page === 'shared' ? '' : D.pages.filter(function (p) { return p.id === s.page; })[0].path) + '#ia-slot-' + id;
+  }
+  var liveFound = false;
+  function checkLive() {
+    var a = store.get('ia-assignment');
+    if (!a || !a.login || !current || liveFound) return;
+    fetch('../parts/manifest.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+      var mine = ((m && m.sections && m.sections[current.id]) || []).filter(function (p) { return String(p.author).toLowerCase() === a.login.toLowerCase(); });
+      if (!mine.length) return;
+      var last = mine.sort(function (x, y) { return String(y.merged).localeCompare(String(x.merged)); })[0];
+      var when = new Date(last.merged);
+      liveFound = true;
+      $('liveText').innerHTML = '<b>It\'s alive!</b> Added at ' + when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '. Here is the link to your part:';
+      $('liveText').className = 'ok';
+      $('liveLink').href = sectionUrl(current.id);
+      $('liveActions').hidden = false;
+      $('liveStep').classList.add('done');
+    }).catch(function () {});
+  }
+
   function choose(name, cov, avoid) {
     var pool = IDS.filter(function (id) { return avoid.indexOf(id) === -1; });
     if (!pool.length) pool = IDS.slice();
@@ -165,6 +188,10 @@
     $('partPage').textContent = pageName(s);
     $('partAbout').textContent = s.about + ' Built by you, ' + name + '.';
     $('uploadLink').href = D.uploadUrl;
+    liveFound = false;
+    $('liveText').textContent = 'Waiting for your upload. This updates by itself.'; $('liveText').className = '';
+    $('liveActions').hidden = true;
+    setTimeout(checkLive, 300);
     $('result').hidden = false;
     $('joinForm').hidden = true;
     $('intro').hidden = true; $('introLead').hidden = true;
@@ -208,6 +235,11 @@
   });
 
   $('again').addEventListener('click', save);
+  $('liveCopy').addEventListener('click', function () {
+    var url = $('liveLink').href;
+    var done = function () { $('liveCopy').textContent = 'Copied'; setTimeout(function () { $('liveCopy').textContent = 'Copy link'; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); }); else window.prompt('Copy this link', url);
+  });
   $('inviteRetry').addEventListener('click', function () {
     var login = cleanLogin($('login2').value);
     if (!login) return;
@@ -244,5 +276,6 @@
   } else {
     status().then(function (c) { renderStatus(c, null); });
   }
+  setInterval(function () { if (!document.hidden && !$('result').hidden) checkLive(); }, 10000);
   setInterval(function () { if (!document.hidden) status().then(function (c) { renderStatus(c, current && !$('result').hidden ? current.id : null); }); }, 10000);
 })();
