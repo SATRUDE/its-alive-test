@@ -98,6 +98,31 @@
       .catch(function () { return coverage(); });
   }
 
+  // Add the person to the repository on GitHub, so its upload page works for them.
+  var INVITES = 'https://github.com/' + D.repo + '/invitations';
+  function invite(login) {
+    var box = function (text, cls) { $('inviteText').innerHTML = text; $('inviteText').className = cls || ''; };
+    $('inviteLink').hidden = true; $('inviteFix').hidden = true;
+    box('Adding you to the project…');
+    return call('/invite', { room: ROOM, device: DEVICE, login: login }, 10000).then(function (j) {
+      if (j.status === 'invited') {
+        box('GitHub has an invite waiting for <b>@' + esc(j.login) + '</b>. Open it and click <b>Accept invitation</b>.');
+        $('inviteLink').href = INVITES; $('inviteLink').hidden = false;
+      } else if (j.status === 'member') {
+        box('Done: <b>@' + esc(j.login) + '</b> can upload to the project.', 'ok');
+        $('inviteStep').classList.add('done');
+      } else {
+        box('GitHub has no user called <b>' + esc(login) + '</b>. Check the spelling (it is the name in your GitHub profile link, not your email).', 'warn');
+        $('login2').value = login; $('inviteFix').hidden = false;
+      }
+    }).catch(function (err) {
+      box('Could not add you just now (' + esc(err.message) + '). Try again, or put your hand up.', 'warn');
+      $('login2').value = login; $('inviteFix').hidden = false;
+    });
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function cleanLogin(v) { return String(v || '').trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/\/.*$/, '').slice(0, 39); }
+
   function choose(name, cov, avoid) {
     var pool = IDS.filter(function (id) { return avoid.indexOf(id) === -1; });
     if (!pool.length) pool = IDS.slice();
@@ -139,6 +164,7 @@
     $('partName').textContent = s.name;
     $('partPage').textContent = pageName(s);
     $('partAbout').textContent = s.about + ' Built by you, ' + name + '.';
+    $('uploadLink').href = D.uploadUrl;
     $('result').hidden = false;
     $('joinForm').hidden = true;
     $('intro').hidden = true; $('introLead').hidden = true;
@@ -159,7 +185,8 @@
   $('joinForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('name').value.trim().slice(0, 40);
-    if (!name) return;
+    var login = cleanLogin($('login').value);
+    if (!name || !login) return;
     $('go').disabled = true;
     $('go').textContent = 'Finding you a part…';
     $('joinNote').hidden = true;
@@ -172,14 +199,23 @@
       // A short pause so the moment registers, even when the referee is instant.
       return new Promise(function (ok) { setTimeout(function () { ok(id); }, Math.max(0, 900 - (Date.now() - started))); });
     }).then(function (id) {
-      store.set('ia-assignment', { name: name, id: id });
+      store.set('ia-assignment', { name: name, id: id, login: login });
       give(id, name, true);
+      invite(login);
       $('go').disabled = false;
       $('go').textContent = 'Give me a part';
     });
   });
 
   $('again').addEventListener('click', save);
+  $('inviteRetry').addEventListener('click', function () {
+    var login = cleanLogin($('login2').value);
+    if (!login) return;
+    var a = store.get('ia-assignment') || {};
+    a.login = login; store.set('ia-assignment', a);
+    $('login').value = login;
+    invite(login);
+  });
 
   $('back').addEventListener('click', function () {
     // Going back gives the part up, so it goes back in the pool.
@@ -198,7 +234,9 @@
   var back = store.get('ia-assignment');
   if (back && back.name && IDS.indexOf(back.id) !== -1) {
     $('name').value = back.name;
+    if (back.login) $('login').value = back.login;
     give(back.id, back.name, false);
+    if (back.login) invite(back.login); else { $('inviteText').textContent = 'Type your GitHub username so we can add you.'; $('inviteFix').hidden = false; }
     // Check with the referee: the room may have been cleared since (before a session, say).
     claim(back.name).then(function (id) {
       if (id !== back.id) { store.set('ia-assignment', { name: back.name, id: id }); give(id, back.name, false); }

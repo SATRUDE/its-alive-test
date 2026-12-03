@@ -10,6 +10,10 @@
   GET  /status?room=                     -> { counts }
   GET  /admin?room=&key=                 -> every claim (host only)
   POST /reset    { room, key }           -> clears the room (host only)
+  POST /invite   { room, device, login } -> { status: invited | member | nouser }
+                 Adds a GitHub user to the room's repository, so they can upload
+                 straight to it. Needs the GH_TOKEN secret (a fine-grained token
+                 that may only manage collaborators on the two workshop repos).
 */
 
 const SECTIONS = ['nav', 'hero', 'product-cards', 'how-it-works', 'testimonial', 'logo-wall',
@@ -17,6 +21,7 @@ const SECTIONS = ['nav', 'hero', 'product-cards', 'how-it-works', 'testimonial',
   'map-and-hours', 'team', 'faq', 'contact-form', 'newsletter', 'footer'];
 const ROOMS = ['its-alive', 'its-alive-test'];
 const ORIGINS = ['https://satrude.github.io', 'http://localhost:4719'];
+const OWNER = 'SATRUDE';
 const PER_MINUTE = 6; // new claims per browser each minute. Not per IP address: the whole room shares one wifi.
 
 function cors(req) {
@@ -113,9 +118,33 @@ export class Room {
       return r({ ok: true });
     }
 
+    if (url.pathname === '/invite' && req.method === 'POST') {
+      const device = String(body.device || '').slice(0, 64);
+      const login = String(body.login || '').trim().replace(/^@/, '');
+      if (!/^[a-z0-9-]{8,64}$/i.test(device)) return r({ error: 'Missing device' }, 400);
+      if (!/^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(login)) return r({ status: 'nouser' });
+      if (this.limited('i:' + device)) return r({ error: 'Too many tries, wait a minute' }, 429);
+      if (!this.env.GH_TOKEN) return r({ error: 'Invites are not set up yet' }, 503);
+      const gh = (method, path, data) => fetch('https://api.github.com' + path, {
+        method,
+        headers: { Authorization: 'Bearer ' + this.env.GH_TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'its-alive-claims', ...(data ? { 'Content-Type': 'application/json' } : {}) },
+        body: data ? JSON.stringify(data) : undefined
+      });
+      const user = await gh('GET', '/users/' + encodeURIComponent(login));
+      if (user.status === 404) return r({ status: 'nouser' });
+      if (!user.ok) return r({ error: 'GitHub said ' + user.status }, 502);
+      const who = (await user.json()).login;
+      if (this.claims[device]) { this.claims[device].login = who; await this.save(); }
+      if (who.toLowerCase() === OWNER.toLowerCase()) return r({ status: 'member', login: who });
+      const add = await gh('PUT', '/repos/' + OWNER + '/' + body.room + '/collaborators/' + who, { permission: 'push' });
+      if (add.status === 201) return r({ status: 'invited', login: who });
+      if (add.status === 204) return r({ status: 'member', login: who });
+      return r({ error: 'GitHub said ' + add.status + ': ' + (await add.text()).slice(0, 200) }, 502);
+    }
+
     if (url.pathname === '/admin' && req.method === 'GET') {
       if (!this.host(url.searchParams.get('key'))) return r({ error: 'Not allowed' }, 403);
-      const list = Object.values(this.claims).sort((a, b) => a.t - b.t).map((c) => ({ name: c.name, section: c.section, at: new Date(c.t).toISOString() }));
+      const list = Object.values(this.claims).sort((a, b) => a.t - b.t).map((c) => ({ name: c.name, login: c.login || '', section: c.section, at: new Date(c.t).toISOString() }));
       return r({ counts: this.counts(), people: list.length, claims: list });
     }
 

@@ -54,7 +54,7 @@ function failure(login, problems) {
     '### How to fix it',
     '',
     '1. Open your file in the browser again (double-click it in Downloads) and press **Save**. That makes a fresh, tidy copy.',
-    '2. Click **Copy code and open GitHub**, paste it in and propose it again, just like before.',
+    `2. Upload the new file with the upload page: ${DECK.uploadUrl}`,
     '3. Close this pull request with the **Close pull request** button at the bottom of this page. The new one replaces it.',
     '',
     'Nothing is broken and nobody else is affected. Stuck? Put your hand up and we will look at it together.'

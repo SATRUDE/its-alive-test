@@ -28,6 +28,11 @@
         <label class="ia-label" for="name">Your name</label>
         <input class="ia-input ia-input-lg" id="name" name="name" autocomplete="given-name" placeholder="e.g. Mary" maxlength="40" required>
       </div>
+      <div class="ia-field">
+        <label class="ia-label" for="login">Your GitHub username</label>
+        <input class="ia-input ia-input-lg" id="login" name="login" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. marydesigns" maxlength="40" required>
+        <p class="ia-hint">We add you to the project on GitHub, so you can upload your part.</p>
+      </div>
       <button class="ia-btn ia-btn-primary ia-btn-lg ia-btn-block" type="submit" id="go">Give me a part</button>
       <p class="ia-hint" id="joinNote" hidden></p>
     </form>
@@ -43,15 +48,20 @@
       <div class="ia-card">
         <h2 class="ia-card-title">What to do now</h2>
         <ol class="ia-steps">
-          <li><span class="ia-step-num">1</span><div><strong>Open your file</strong>
+          <li id="inviteStep"><span class="ia-step-num">1</span><div><strong>Accept your invite on GitHub</strong>
+            <p id="inviteText">Adding you to the project…</p>
+            <a class="ia-btn ia-btn-primary ia-btn-sm" id="inviteLink" target="_blank" rel="noopener" hidden>Accept invite</a>
+            <div class="ia-invite-fix" id="inviteFix" hidden><input class="ia-input" id="login2" autocapitalize="off" spellcheck="false" aria-label="Your GitHub username" placeholder="Your GitHub username"><button class="ia-btn ia-btn-outline ia-btn-sm" type="button" id="inviteRetry">Try again</button></div></div></li>
+          <li><span class="ia-step-num">2</span><div><strong>Open your file</strong>
             <p>We just saved <code id="fileName"></code> to your Downloads. Double-click it to open it in your browser.</p>
             <button class="ia-btn ia-btn-outline ia-btn-sm" type="button" id="again">Download it again</button></div></li>
-          <li><span class="ia-step-num">2</span><div><strong>Make it yours, then Save</strong>
+          <li><span class="ia-step-num">3</span><div><strong>Make it yours, then Save</strong>
             <p>Change the fonts, colours, layout and effects. The words stay the same. Press <b>Save</b> when you like it. The first time, your browser asks where to save: keep the name and choose <b>Replace</b>.</p></div></li>
-          <li><span class="ia-step-num">3</span><div><strong>Send it to GitHub</strong>
-            <p>After you Save, your file shows four short steps: make your copy on GitHub (a fork), copy your code, paste it in, then propose it as a pull request.</p></div></li>
+          <li><span class="ia-step-num">4</span><div><strong>Upload it to GitHub</strong>
+            <p>Open the upload page, drop in your file and click <b>Commit changes</b>.</p>
+            <a class="ia-btn ia-btn-outline ia-btn-sm" id="uploadLink" target="_blank" rel="noopener">Open the upload page</a></div></li>
         </ol>
-        <p class="ia-foot">A robot checks your file in about 30 seconds. If it passes, it merges it and your part comes alive on the site a minute later.</p>
+        <p class="ia-foot">A robot checks your file in about 30 seconds. If it passes, your part comes alive on the site a minute later.</p>
       </div>
 
     </section>

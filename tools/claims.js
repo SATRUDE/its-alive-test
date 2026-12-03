@@ -21,7 +21,7 @@ const key = fs.readFileSync(path.join(__dirname, '..', 'claims', '.host-key'), '
     const r = await fetch(`${DECK.claims}/admin?room=${room}&key=${key}`).then((x) => x.json());
     if (r.error) throw new Error(r.error);
     console.log(`${room}: ${r.people} ${r.people === 1 ? 'person' : 'people'}`);
-    r.claims.forEach((c) => console.log(`  ${c.name.padEnd(20)} ${c.section}`));
+    r.claims.forEach((c) => console.log(`  ${c.name.padEnd(20)} ${(c.login ? '@' + c.login : '').padEnd(22)} ${c.section}`));
   } else if (cmd === 'reset') {
     const r = await fetch(`${DECK.claims}/reset`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, key }) }).then((x) => x.json());
     if (r.error) throw new Error(r.error);
