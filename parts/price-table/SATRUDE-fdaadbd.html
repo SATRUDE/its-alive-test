@@ -1,0 +1,244 @@
+<!-- its-alive:meta {"section":"price-table","author":"SATRUDE","name":"Mary","sha":"fdaadbde65b84bac008bd6fa43d8b44a12a0bf1d","merged":"2026-12-03T11:20:33.684Z"} -->
+<!-- It's alive! Section: Price table (price-table) | Built by: Mary | Saved: 2026-12-03 11:04 UTC -->
+<style>
+@import "https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;700&display=swap";
+
+/* Every rule starts with .c-price-table[data-author="SATRUDE"], so it only styles this one section. */
+
+/* Your colours, fonts and sizes */
+.c-price-table[data-author="SATRUDE"] {
+  --bg: #f5f1e8;
+  --text: #1c1917;
+  --accent: #16a34a;
+  --on-accent: #111111;
+  --muted: color-mix(in srgb, var(--text) 68%, var(--bg));
+  --card: color-mix(in srgb, var(--text) 7%, var(--bg));
+  --head-font: 'Creepster', cursive;
+  --body-font: 'Inter', sans-serif;
+  --radius: 12px;
+  --space: 1;
+  --size: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: calc(16px * var(--size));
+  line-height: 1.5;
+}
+.c-price-table[data-author="SATRUDE"] *,
+.c-price-table[data-author="SATRUDE"] *::before,
+.c-price-table[data-author="SATRUDE"] *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+.c-price-table[data-author="SATRUDE"] .title,
+.c-price-table[data-author="SATRUDE"] h1,
+.c-price-table[data-author="SATRUDE"] h2,
+.c-price-table[data-author="SATRUDE"] h3 {
+  font-family: var(--head-font);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.c-price-table[data-author="SATRUDE"] .wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: calc(32px * var(--space));
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(64px * var(--space)) calc(24px + 16px * var(--space));
+}
+.c-price-table[data-author="SATRUDE"] .head {
+  display: grid;
+  gap: .7em;
+  align-content: start;
+}
+.c-price-table[data-author="SATRUDE"] .kicker {
+  font-size: .8em;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.c-price-table[data-author="SATRUDE"] .title {
+  font-size: clamp(1.9em, 5cqi, 3.2em);
+}
+.c-price-table[data-author="SATRUDE"] .lede {
+  color: var(--muted);
+  font-size: 1.1em;
+  max-width: 36em;
+}
+.c-price-table[data-author="SATRUDE"] .items {
+  display: grid;
+  gap: calc(16px * var(--space));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+}
+.c-price-table[data-author="SATRUDE"] .item {
+  background: var(--card);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: calc(22px * var(--space));
+}
+.c-price-table[data-author="SATRUDE"] .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: .75em 1.3em;
+  border-radius: calc(var(--radius) * .7);
+}
+.c-price-table[data-author="SATRUDE"] .btn.ghost {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* Layout: stacked */
+.c-price-table[data-author="SATRUDE"] .head {
+  justify-items: center;
+  text-align: center;
+  max-width: 46em;
+  margin-inline: auto;
+}
+
+/* Plans */
+.c-price-table[data-author="SATRUDE"] .item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .7em;
+}
+.c-price-table[data-author="SATRUDE"] .name {
+  font-family: var(--head-font);
+  font-size: 1.4em;
+}
+.c-price-table[data-author="SATRUDE"] .amount {
+  font-family: var(--head-font);
+  font-size: 2.6em;
+  line-height: 1;
+}
+.c-price-table[data-author="SATRUDE"] .amount span {
+  font-family: var(--body-font);
+  font-size: .35em;
+  color: var(--muted);
+}
+.c-price-table[data-author="SATRUDE"] .features {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: .45em;
+  margin-bottom: .6em;
+}
+.c-price-table[data-author="SATRUDE"] .features li::before {
+  content: "✓";
+  color: var(--accent);
+  font-weight: 700;
+  margin-right: .5em;
+}
+.c-price-table[data-author="SATRUDE"] .item .btn {
+  margin-top: auto;
+}
+.c-price-table[data-author="SATRUDE"] .featured {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.c-price-table[data-author="SATRUDE"] .featured .amount span,
+.c-price-table[data-author="SATRUDE"] .featured .features li::before {
+  color: inherit;
+}
+.c-price-table[data-author="SATRUDE"] .featured .btn {
+  background: var(--on-accent);
+  color: var(--accent);
+}
+.c-price-table[data-author="SATRUDE"] .tag {
+  font-size: .72em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  border: 1px solid currentColor;
+  padding: .2em .7em;
+  border-radius: 999px;
+}
+
+/* Shadow */
+.c-price-table[data-author="SATRUDE"] .item,
+.c-price-table[data-author="SATRUDE"] .btn {
+  box-shadow: 0 1px 2px rgb(0 0 0 / .14), 0 14px 32px -10px color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+/* Small screens */
+@container (max-width: 640px) {
+  .c-price-table[data-author="SATRUDE"] .wrap {
+    padding-inline: calc(16px + 8px * var(--space));
+  }
+  .c-price-table[data-author="SATRUDE"] .items > .item:nth-child(n) {
+    translate: none;
+  }
+}
+</style>
+<section
+  class="c-price-table"
+  data-author="SATRUDE"
+  data-name="Mary"
+  data-section="price-table"
+  data-heading-font="Creepster"
+  data-body-font="Inter"
+  data-background="#f5f1e8"
+  data-text="#1c1917"
+  data-accent="#16a34a"
+  data-layout="stacked"
+  data-corners="12px"
+  data-spacing="100%"
+  data-text-size="100%"
+  data-effects="shadow">
+  <div class="wrap">
+    <header class="head">
+      <p class="kicker">Plans</p>
+      <h2 class="title">Pick a plan, any plan</h2>
+      <p class="lede">Every plan includes one free resurrection. Terms and conditions are alive.</p>
+    </header>
+    <div class="body">
+      <div class="items">
+        <article class="item">
+          <h3 class="name">Hobbyist</h3>
+          <p class="amount">€19 <span>a month</span></p>
+          <ul class="features">
+            <li>One creature</li>
+            <li>Two bolts a month</li>
+            <li>Support by owl</li>
+          </ul>
+          <button class="btn" type="button">Choose plan</button>
+        </article>
+        <article class="item featured">
+          <span class="tag">Most popular</span>
+          <h3 class="name">Mad Scientist</h3>
+          <p class="amount">€99 <span>a month</span></p>
+          <ul class="features">
+            <li>Up to five creatures</li>
+            <li>Unlimited bolts</li>
+            <li>The Village Plan included</li>
+            <li>Night-shift support</li>
+          </ul>
+          <button class="btn" type="button">Choose plan</button>
+        </article>
+        <article class="item">
+          <h3 class="name">Baron</h3>
+          <p class="amount">€499 <span>a month</span></p>
+          <ul class="features">
+            <li>A castle full of creatures</li>
+            <li>Your own private storm</li>
+            <li>A dedicated Igor</li>
+          </ul>
+          <button class="btn" type="button">Choose plan</button>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
