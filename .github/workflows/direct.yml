@@ -1,0 +1,36 @@
+# Direct uploads: files saved straight to main by people with write access
+# (GitHub's upload page offers them "Commit directly to main", so no pull request).
+# Only people with write access can push to main, and the file is read as text, never run.
+name: Robot check (direct uploads)
+
+on:
+  push:
+    branches: [main]
+    paths: ['uploads/**']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: robot-direct
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # publish the part, remove the upload, start the deploy, comment on the commit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            assets
+            .github/scripts
+      - name: Check the uploads, then publish
+        run: node .github/scripts/direct.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
