@@ -28,8 +28,9 @@
   }
 
   function slug(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24); }
-  function filename(id, name) {
-    return id + (slug(name) ? '-' + slug(name) : '') + '-' + Math.random().toString(36).slice(2, 6) + '.html';
+  // The starting file ends in START, every save ends in UPLOAD-THIS, so nobody uploads the untouched one.
+  function filename(id, name, kind) {
+    return id + (slug(name) ? '-' + slug(name) : '') + '-' + (kind || 'UPLOAD-THIS') + '.html';
   }
 
   // Keep the editor's own script safe inside a <script> element.
@@ -110,7 +111,7 @@
         '<div class="ia-actions">' +
           '<button class="ia-btn ia-btn-outline ia-btn-block" type="button" id="randomise"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="8.5" cy="15.5" r="1"/></svg>Randomise</button>' +
           '<button class="ia-btn ia-btn-primary ia-btn-block" type="button" id="save">Save ' + lower(info.section.name) + '</button>' +
-          '<p class="ia-hint" id="saveHint" style="text-align:center">Saves a new copy of this file to your Downloads.</p>' +
+          '<p class="ia-hint" id="saveHint" style="text-align:center">Saves your design to your Downloads as a file ending in UPLOAD-THIS.</p>' +
         '</div>' +
       '</aside>' +
       '<main class="ia-stage"><div class="ia-stage-bar">' +
@@ -125,7 +126,7 @@
         '<p class="ia-dialog-sub">Your file <code id="doneFile"></code> is in your Downloads folder.</p>' +
         '<ol class="ia-steps">' +
           '<li><span class="ia-step-num">1</span><div><strong>Open the upload page</strong><p>Sign in to GitHub if it asks.</p><a class="ia-btn ia-btn-primary ia-btn-sm" href="' + D.uploadUrl + '" target="_blank" rel="noopener">Open the upload page</a></div></li>' +
-          '<li><span class="ia-step-num">2</span><div><strong>Drop your file in</strong><p>Drag <code id="doneFile2"></code> from Downloads onto the page. Any file name is fine.</p></div></li>' +
+          '<li><span class="ia-step-num">2</span><div><strong>Drop your file in</strong><p>Drag <code id="doneFile2"></code> from Downloads onto the page. Not the one ending in START: that is the file before your changes.</p></div></li>' +
           '<li><span class="ia-step-num">3</span><div><strong>Propose changes, then create the pull request</strong><p>Click <b>Commit changes</b> or <b>Propose changes</b>. If GitHub asks, choose <b>Create a new branch for this commit and start a pull request</b>. On the next page, click <b>Create pull request</b>.</p></div></li>' +
         '</ol>' +
         '<p class="ia-foot">A robot checks your file in about 30 seconds. If it passes, the robot merges it and your section is live about a minute later. If not, it leaves a comment that says how to fix it.</p>' +
@@ -213,7 +214,7 @@
         $('saveHint').className = 'ia-hint warn';
         return;
       }
-      var name = filename(s.section, s.name);
+      var name = filename(s.section, s.name, 'UPLOAD-THIS');
       download(file, name);
       $('doneFile').textContent = name; $('doneFile2').textContent = name;
       $('saveHint').textContent = 'Saved ' + name + '. The robot\'s checks pass.';

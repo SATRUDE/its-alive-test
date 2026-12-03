@@ -87,7 +87,7 @@
   function makeFile(id, name) {
     return bundle.then(function (b) {
       var part = M.make(E.defaults(id, name)).part;
-      return { text: E.assemble({ section: id, css: b.css, js: b.js, part: part }), name: E.filename(id, name) };
+      return { text: E.assemble({ section: id, css: b.css, js: b.js, part: part }), name: E.filename(id, name, 'START') };
     });
   }
 
