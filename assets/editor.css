@@ -92,6 +92,9 @@ body.ia { background: var(--ia-page); color: var(--ia-fg); font: 14px/1.5 var(--
 .ia-btn-primary:disabled { opacity: .5; cursor: not-allowed; }
 .ia-btn-outline { background: var(--ia-bg); border-color: var(--ia-border); color: var(--ia-fg); box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 .ia-btn-outline:hover { background: var(--ia-subtle); }
+.ia-btn-ghost { background: transparent; color: var(--ia-fg); }
+.ia-btn-ghost:hover { background: var(--ia-subtle); }
+.ia-back { justify-self: start; align-self: flex-start; margin-left: -12px; }
 .ia-btn-block { width: 100%; }
 .ia-btn-lg { height: 44px; font-size: 15px; }
 .ia-btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }

@@ -100,6 +100,7 @@
     $('uploadLink').href = D.uploadUrl;
     $('result').hidden = false;
     $('joinForm').hidden = true;
+    $('intro').hidden = true; $('introLead').hidden = true;
     coverage().then(function (c) { renderStatus(c, id); });
     if (download) return save();
     $('fileName').textContent = 'your file';
@@ -144,11 +145,13 @@
     });
   });
 
-  $('notMe').addEventListener('click', function () {
+  $('back').addEventListener('click', function () {
     store.set('ia-assignment', null);
     $('result').hidden = true;
     $('joinForm').hidden = false;
+    $('intro').hidden = false; $('introLead').hidden = false;
     $('name').value = '';
+    window.scrollTo(0, 0);
     $('name').focus();
     coverage().then(function (c) { renderStatus(c, null); });
   });

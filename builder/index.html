@@ -18,10 +18,10 @@
   </header>
 
   <main class="ia-join">
-    <div>
+    <div id="intro">
       <h1>Build a part of the monster</h1>
     </div>
-    <p class="ia-lead">Frankenstein &amp; Co. need a website, and the whole room is building it. Type your name and you'll get one part to style. No code needed.</p>
+    <p class="ia-lead" id="introLead">Frankenstein &amp; Co. need a website, and the whole room is building it. Type your name and you'll get one part to style. No code needed.</p>
 
     <form class="ia-card ia-join-form" id="joinForm" autocomplete="on">
       <div class="ia-field">
@@ -32,6 +32,7 @@
     </form>
 
     <section class="ia-result" id="result" hidden aria-live="polite">
+      <button class="ia-btn ia-btn-ghost ia-btn-sm ia-back" type="button" id="back"><span aria-hidden="true">←</span> Back</button>
       <div class="ia-assigned">
         <p class="ia-assigned-label">You're building</p>
         <p class="ia-assigned-name"><span id="partName"></span> on <span id="partPage"></span></p>
@@ -55,7 +56,6 @@
 
       <div class="ia-row">
         <button class="ia-link" type="button" id="different">Give me a different one</button>
-        <button class="ia-link" type="button" id="notMe">Not you? Start again</button>
       </div>
     </section>
 
