@@ -50,7 +50,7 @@
     var parts = String(path).split('/');
     if (parts.length !== 2 || parts[0] !== 'uploads') {
       out.push(problem('path', 'The file is not in the uploads folder',
-        'It was uploaded to `' + path + '`. Use the upload link, which puts it in `uploads/` for you: ' + DECK.uploadUrl));
+        'It was uploaded to `' + path + '`. Use the link in the editor, which puts it in `uploads/` for you: ' + DECK.uploadUrl));
     } else if (!/\.html$/i.test(parts[1])) {
       out.push(problem('path', 'The file is not an .html file',
         'It is called `' + parts[1] + '`. Upload the `.html` file you saved from the editor.'));

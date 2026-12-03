@@ -132,9 +132,9 @@
         '<h2 class="ia-dialog-title" id="doneTitle">Saved! Now send it to GitHub</h2>' +
         '<p class="ia-dialog-sub">Your design is saved in <code id="doneFile"></code>.</p>' +
         '<ol class="ia-steps">' +
-          '<li><span class="ia-step-num">1</span><div><strong>Open the upload page</strong><p>Sign in to GitHub if it asks.</p><a class="ia-btn ia-btn-primary ia-btn-sm" href="' + D.uploadUrl + '" target="_blank" rel="noopener">Open the upload page</a></div></li>' +
-          '<li><span class="ia-step-num">2</span><div><strong>Drop your file in</strong><p>Drag <code id="doneFile2"></code> from Downloads onto the page.</p></div></li>' +
-          '<li><span class="ia-step-num">3</span><div><strong>Propose changes, then create the pull request</strong><p>Click <b>Commit changes</b> or <b>Propose changes</b>. If GitHub asks, choose <b>Create a new branch for this commit and start a pull request</b>. On the next page, click <b>Create pull request</b>.</p></div></li>' +
+          '<li><span class="ia-step-num">1</span><div><strong>Copy your code and open GitHub</strong><p>One button does both. Sign in to GitHub if it asks.</p><a class="ia-btn ia-btn-primary ia-btn-sm" id="send" href="' + D.uploadUrl + '" target="_blank" rel="noopener">Copy code and open GitHub</a> <span class="ia-hint" id="sendHint"></span></div></li>' +
+          '<li><span class="ia-step-num">2</span><div><strong>Paste it in</strong><p>Click in the big empty box and press <b>Cmd+V</b> (<b>Ctrl+V</b> on Windows). The name <code id="doneFile2"></code> is already filled in. If GitHub first asks you to fork, click <b>Fork this repository</b>.</p></div></li>' +
+          '<li><span class="ia-step-num">3</span><div><strong>Propose it</strong><p>Click <b>Commit changes</b>, then <b>Propose changes</b>, then <b>Create pull request</b>.</p></div></li>' +
         '</ol>' +
         '<p class="ia-foot">A robot checks your file in about 30 seconds. If it passes, the robot merges it and your section is live about a minute later. If not, it leaves a comment that says how to fix it.</p>' +
       '</dialog>';
@@ -222,7 +222,9 @@
         return;
       }
       var done = function (name, how) {
-        $('doneFile').textContent = name; $('doneFile2').textContent = name;
+        $('doneFile').textContent = name; $('doneFile2').textContent = filename(s.section, s.name);
+        $('send').href = D.uploadUrl + '?filename=' + encodeURIComponent(filename(s.section, s.name));
+        $('sendHint').textContent = '';
         $('saveHint').textContent = how + ' ' + name + '. The robot\'s checks pass.';
         $('saveHint').className = 'ia-hint ok';
         if ($('done').showModal) $('done').showModal();
@@ -251,6 +253,22 @@
           fileHandle = null;
           fallback();
         });
+    });
+
+    // Guests cannot use GitHub's upload page (it needs write access), but anyone can create a file:
+    // GitHub forks the repository for them and opens a pull request. So we copy the part and they paste it.
+    $('send').addEventListener('click', function () {
+      var text = START + '\n' + render().part.trim() + '\n' + END + '\n';
+      var ok = function () { $('sendHint').textContent = 'Copied. Now paste it on GitHub.'; $('sendHint').className = 'ia-hint ok'; };
+      var old = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var done = false; try { done = document.execCommand('copy'); } catch (e) { /* no copy */ }
+        ta.remove();
+        if (done) ok(); else { $('sendHint').textContent = 'Could not copy. Open the Code tab, select it all and copy it.'; $('sendHint').className = 'ia-hint warn'; }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, old); else old();
     });
 
     update();

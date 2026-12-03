@@ -64,7 +64,7 @@ async function handle(file) {
       '',
       ...problems.map((p, i) => `${i + 1}. **${p.title}.** ${p.detail}`),
       '',
-      'The robot has taken this file out again. Open your file in the browser, press **Save**, and upload the new copy that ends in UPLOAD-THIS.'
+      'The robot has taken this file out again. Open your file in the browser, press **Save**, and send it again with **Copy code and open GitHub**.'
     ].join('\n'));
     console.log('Problems in ' + file.path + ':\n' + problems.map((p) => '- ' + p.title).join('\n'));
     // Take the failed file out, so it is not checked again on every later upload. The comment says why.

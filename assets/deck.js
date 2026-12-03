@@ -9,7 +9,8 @@
     // The referee that hands out parts, one at a time (claims/worker.js).
     claims: 'https://its-alive-claims.markdiffey.workers.dev',
     site: 'https://satrude.github.io/its-alive-test/',
-    uploadUrl: 'https://github.com/SATRUDE/its-alive-test/upload/main/uploads',
+    // GitHub's new-file page: anyone can use it (it forks for guests). The upload page needs write access.
+    uploadUrl: 'https://github.com/SATRUDE/its-alive-test/new/main/uploads',
 
     brand: {
       name: 'Frankenstein & Co.',

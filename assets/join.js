@@ -137,7 +137,6 @@
     $('partName').textContent = s.name;
     $('partPage').textContent = pageName(s);
     $('partAbout').textContent = s.about + ' Built by you, ' + name + '.';
-    $('uploadLink').href = D.uploadUrl;
     $('result').hidden = false;
     $('joinForm').hidden = true;
     $('intro').hidden = true; $('introLead').hidden = true;
