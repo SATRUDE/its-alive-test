@@ -16,7 +16,9 @@
 
   // The editor file is assembled from the same files this page uses.
   var SOURCES = ['../assets/deck.js', '../assets/validate.js', '../assets/maker.js', '../assets/editor.js'];
-  var bundle = Promise.all([fetch('../assets/editor.css')].concat(SOURCES.map(function (u) { return fetch(u); })))
+  // Always ask the server for the latest copy: a cached older editor would carry old instructions.
+  var fresh = function (u) { return fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); };
+  var bundle = Promise.all([fresh('../assets/editor.css')].concat(SOURCES.map(fresh)))
     .then(function (rs) { return Promise.all(rs.map(function (r) { if (!r.ok) throw new Error(r.url); return r.text(); })); })
     .then(function (t) { return { css: t[0], js: t.slice(1).join('\n') }; });
 
