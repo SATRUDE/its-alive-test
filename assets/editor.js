@@ -132,9 +132,10 @@
         '<h2 class="ia-dialog-title" id="doneTitle">Saved! Now send it to GitHub</h2>' +
         '<p class="ia-dialog-sub">Your design is saved in <code id="doneFile"></code>.</p>' +
         '<ol class="ia-steps">' +
-          '<li><span class="ia-step-num">1</span><div><strong>Copy your code and open GitHub</strong><p>One button does both. Sign in to GitHub if it asks.</p><a class="ia-btn ia-btn-primary ia-btn-sm" id="send" href="' + D.uploadUrl + '" target="_blank" rel="noopener">Copy code and open GitHub</a> <span class="ia-hint" id="sendHint"></span></div></li>' +
-          '<li><span class="ia-step-num">2</span><div><strong>Paste it in</strong><p>Click in the big empty box and press <b>Cmd+V</b> (<b>Ctrl+V</b> on Windows). The name <code id="doneFile2"></code> is already filled in. If GitHub first asks you to fork, click <b>Fork this repository</b>.</p></div></li>' +
-          '<li><span class="ia-step-num">3</span><div><strong>Propose it</strong><p>Click <b>Commit changes</b>, then <b>Propose changes</b>, then <b>Create pull request</b>.</p></div></li>' +
+          '<li><span class="ia-step-num">1</span><div><strong>Make your own copy on GitHub</strong><p>This is called a fork. Sign in if it asks, then click <b>Create fork</b>. Only once: skip this if you have done it before.</p><a class="ia-btn ia-btn-outline ia-btn-sm" href="https://github.com/' + D.repo + '/fork" target="_blank" rel="noopener">Fork on GitHub</a></div></li>' +
+          '<li><span class="ia-step-num">2</span><div><strong>Copy your code and open GitHub</strong><p>One button does both.</p><a class="ia-btn ia-btn-primary ia-btn-sm" id="send" href="' + D.uploadUrl + '" target="_blank" rel="noopener">Copy code and open GitHub</a> <span class="ia-hint" id="sendHint"></span></div></li>' +
+          '<li><span class="ia-step-num">3</span><div><strong>Paste it in</strong><p>Click in the big empty box and press <b>Cmd+V</b> (<b>Ctrl+V</b> on Windows). Check the name says <code id="doneFile2"></code>.</p></div></li>' +
+          '<li><span class="ia-step-num">4</span><div><strong>Propose it</strong><p>Click <b>Commit changes</b>, then <b>Propose changes</b>, then <b>Create pull request</b>.</p></div></li>' +
         '</ol>' +
         '<p class="ia-foot">A robot checks your file in about 30 seconds. If it passes, the robot merges it and your section is live about a minute later. If not, it leaves a comment that says how to fix it.</p>' +
       '</dialog>';
