@@ -11,6 +11,11 @@
   var page = document.body.getAttribute('data-page');
   var ids = ['nav'].concat(D.sections.filter(function (s) { return s.page === page; }).map(function (s) { return s.id; }), ['footer']);
   var main = document.getElementById('ia-monster');
+  // Only the host sees Reanimate. It only reshuffles this browser's screen, so a link is enough.
+  var q = new URLSearchParams(location.search).get('host');
+  try { if (q === 'off') localStorage.removeItem('ia-host'); else if (q !== null) localStorage.setItem('ia-host', '1'); } catch (err) {}
+  var host = q !== null && q !== 'off';
+  try { host = host || (q !== 'off' && localStorage.getItem('ia-host') === '1'); } catch (err) {}
   var manifest = { sections: {} }, shown = {}, files = {}, seen = null;
 
   function info(id) { return D.sections.filter(function (s) { return s.id === id; })[0]; }
@@ -117,7 +122,7 @@
 
   document.body.insertAdjacentHTML('beforeend',
     '<div class="ia-bar" role="toolbar" aria-label="Site tools">' +
-      '<button type="button" class="ia-bar-btn" id="ia-reanimate"><span aria-hidden="true">⚡</span> Reanimate</button>' +
+      (host ? '<button type="button" class="ia-bar-btn" id="ia-reanimate"><span aria-hidden="true">⚡</span> Reanimate</button>' : '') +
       '<span class="ia-bar-text" id="ia-alive"></span>' +
       '<a class="ia-bar-link" href="' + BASE + 'builder/">Build a part</a>' +
     '</div>');
@@ -130,7 +135,7 @@
     render(id);
   });
 
-  document.getElementById('ia-reanimate').addEventListener('click', function () {
+  if (host) document.getElementById('ia-reanimate').addEventListener('click', function () {
     ids.forEach(function (id) {
       var n = (manifest.sections[id] || []).length;
       if (n > 1) {
