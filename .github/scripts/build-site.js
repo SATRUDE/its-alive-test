@@ -23,7 +23,13 @@ function copy(rel) {
   fs.copyFileSync(from, to);
 }
 
-['index.html', 'shop/index.html', 'lab/index.html', 'builder/index.html'].forEach(copy);
+// Stamp each page's links to the shared files with this build, so a normal refresh always gets the latest.
+const STAMP = (process.env.GITHUB_SHA || String(Date.now())).slice(0, 8);
+['index.html', 'shop/index.html', 'lab/index.html', 'builder/index.html'].forEach((rel) => {
+  copy(rel);
+  const to = path.join(OUT, rel);
+  fs.writeFileSync(to, fs.readFileSync(to, 'utf8').replace(/(assets\/[\w-]+\.(?:js|css))"/g, `$1?v=${STAMP}"`));
+});
 fs.readdirSync(path.join(ROOT, 'assets')).filter((f) => /\.(js|css)$/.test(f)).forEach((f) => copy('assets/' + f));
 
 const manifest = { generated: new Date().toISOString(), repo: DECK.repo, sections: {} };
