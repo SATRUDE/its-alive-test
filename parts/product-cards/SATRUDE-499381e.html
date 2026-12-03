@@ -1,0 +1,229 @@
+<!-- its-alive:meta {"section":"product-cards","author":"SATRUDE","name":"Erik","sha":"499381e9e6e6d8afaf942bcf7fdc462b95a4c58d","merged":"2026-12-03T11:12:04.153Z"} -->
+<!-- It's alive! Section: Product cards (product-cards) | Built by: Erik | Saved: 2026-12-03 11:11 UTC -->
+<style>
+@import "https://fonts.googleapis.com/css2?family=Nosifer&family=Comic+Neue:wght@400;700&display=swap";
+
+/* Every rule starts with .c-product-cards[data-author="SATRUDE"], so it only styles this one section. */
+
+/* Your colours, fonts and sizes */
+.c-product-cards[data-author="SATRUDE"] {
+  --bg: #fdf7ed;
+  --text: #28271f;
+  --accent: #ed40d8;
+  --on-accent: #111111;
+  --muted: color-mix(in srgb, var(--text) 68%, var(--bg));
+  --card: color-mix(in srgb, var(--text) 7%, var(--bg));
+  --head-font: 'Nosifer', cursive;
+  --body-font: 'Comic Neue', cursive;
+  --radius: 17px;
+  --space: 1.35;
+  --size: 0.85;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: calc(16px * var(--size));
+  line-height: 1.5;
+}
+.c-product-cards[data-author="SATRUDE"] *,
+.c-product-cards[data-author="SATRUDE"] *::before,
+.c-product-cards[data-author="SATRUDE"] *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+.c-product-cards[data-author="SATRUDE"] .title,
+.c-product-cards[data-author="SATRUDE"] h1,
+.c-product-cards[data-author="SATRUDE"] h2,
+.c-product-cards[data-author="SATRUDE"] h3 {
+  font-family: var(--head-font);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.c-product-cards[data-author="SATRUDE"] .wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: calc(32px * var(--space));
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(64px * var(--space)) calc(24px + 16px * var(--space));
+}
+.c-product-cards[data-author="SATRUDE"] .head {
+  display: grid;
+  gap: .7em;
+  align-content: start;
+}
+.c-product-cards[data-author="SATRUDE"] .kicker {
+  font-size: .8em;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.c-product-cards[data-author="SATRUDE"] .title {
+  font-size: clamp(1.9em, 5cqi, 3.2em);
+}
+.c-product-cards[data-author="SATRUDE"] .lede {
+  color: var(--muted);
+  font-size: 1.1em;
+  max-width: 36em;
+}
+.c-product-cards[data-author="SATRUDE"] .items {
+  display: grid;
+  gap: calc(16px * var(--space));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+}
+.c-product-cards[data-author="SATRUDE"] .item {
+  background: var(--card);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: calc(22px * var(--space));
+}
+.c-product-cards[data-author="SATRUDE"] .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: .75em 1.3em;
+  border-radius: calc(var(--radius) * .7);
+}
+.c-product-cards[data-author="SATRUDE"] .btn.ghost {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* Layout: split */
+.c-product-cards[data-author="SATRUDE"] .wrap {
+  max-width: 1240px;
+}
+@container (min-width: 760px) {
+  .c-product-cards[data-author="SATRUDE"] .wrap {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: calc(48px * var(--space));
+  }
+}
+
+/* Product cards */
+.c-product-cards[data-author="SATRUDE"] .item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .6em;
+}
+.c-product-cards[data-author="SATRUDE"] .icon {
+  font-size: 2.2em;
+  line-height: 1;
+  width: 1.8em;
+  height: 1.8em;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: calc(var(--radius) * .8);
+}
+.c-product-cards[data-author="SATRUDE"] .name {
+  font-family: var(--head-font);
+  font-size: 1.35em;
+  line-height: 1.1;
+}
+.c-product-cards[data-author="SATRUDE"] .line {
+  color: var(--muted);
+}
+.c-product-cards[data-author="SATRUDE"] .price {
+  font-weight: 700;
+  font-size: 1.15em;
+  margin-top: auto;
+  padding-top: .4em;
+}
+.c-product-cards[data-author="SATRUDE"] .tag {
+  font-size: .72em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: .25em .7em;
+  border-radius: 999px;
+}
+
+/* Gradient */
+.c-product-cards[data-author="SATRUDE"] {
+  background: linear-gradient(135deg, var(--bg) 15%, color-mix(in srgb, var(--accent) 50%, var(--bg)) 100%);
+}
+.c-product-cards[data-author="SATRUDE"] .btn:not(.ghost) {
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--text)));
+}
+
+/* Outline */
+.c-product-cards[data-author="SATRUDE"] .item,
+.c-product-cards[data-author="SATRUDE"] .btn {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+/* Small screens */
+@container (max-width: 640px) {
+  .c-product-cards[data-author="SATRUDE"] .wrap {
+    padding-inline: calc(16px + 8px * var(--space));
+  }
+  .c-product-cards[data-author="SATRUDE"] .items > .item:nth-child(n) {
+    translate: none;
+  }
+}
+</style>
+<section
+  class="c-product-cards"
+  data-author="SATRUDE"
+  data-name="Erik"
+  data-section="product-cards"
+  data-heading-font="Nosifer"
+  data-body-font="Comic Neue"
+  data-background="#fdf7ed"
+  data-text="#28271f"
+  data-accent="#ed40d8"
+  data-layout="split"
+  data-corners="17px"
+  data-spacing="135%"
+  data-text-size="85%"
+  data-effects="gradient outline">
+  <div class="wrap">
+    <header class="head">
+      <p class="kicker">Bestsellers</p>
+      <h2 class="title">Our most popular parts</h2>
+      <p class="lede">Hand-picked, hand-stitched, hand-delivered. Mostly hands.</p>
+    </header>
+    <div class="body">
+      <div class="items">
+        <article class="item">
+          <span class="icon" aria-hidden="true">🧠</span>
+          <h3 class="name">The Starter Kit</h3>
+          <p class="line">One of everything. Some assembly required.</p>
+          <p class="price">€1,818</p>
+          <button class="btn" type="button">Add to basket</button>
+        </article>
+        <article class="item">
+          <span class="icon" aria-hidden="true">⚡</span>
+          <h3 class="name">Lightning on Demand</h3>
+          <p class="line">Booked by the bolt. Storms not included.</p>
+          <p class="price">€121 a bolt</p>
+          <button class="btn" type="button">Add to basket</button>
+        </article>
+        <article class="item">
+          <span class="icon" aria-hidden="true">🔥</span>
+          <h3 class="name">The Village Plan</h3>
+          <p class="line">Torches and pitchforks handled by our team.</p>
+          <p class="price">€49 a month</p>
+          <button class="btn" type="button">Add to basket</button>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
