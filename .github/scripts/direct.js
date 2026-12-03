@@ -64,9 +64,12 @@ async function handle(file) {
       '',
       ...problems.map((p, i) => `${i + 1}. **${p.title}.** ${p.detail}`),
       '',
-      'Open the file in your browser again, press **Save**, and upload the new copy. You can delete this one.'
+      'The robot has taken this file out again. Open your file in the browser, press **Save**, and upload the new copy that ends in UPLOAD-THIS.'
     ].join('\n'));
     console.log('Problems in ' + file.path + ':\n' + problems.map((p) => '- ' + p.title).join('\n'));
+    // Take the failed file out, so it is not checked again on every later upload. The comment says why.
+    const del = await gh('DELETE', `/repos/${REPO}/contents/${encodeURI(file.path)}`, { message: `Remove ${file.path}: it did not pass the robot's checks`, sha: file.sha, branch: 'main' });
+    if (!del.ok) console.log('Could not remove the failed upload:', del.status, del.text);
     return false;
   }
 
