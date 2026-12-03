@@ -1,0 +1,203 @@
+<!-- its-alive:meta {"section":"hero","author":"SATRUDE","name":"Philip","sha":"1f2d290d5aaabd779f39232d08c6ae5f2ea30a6b","merged":"2026-12-03T11:28:59.040Z"} -->
+<!-- It's alive! Section: Hero (hero) | Built by: Philip | Saved: 2026-12-03 11:27 UTC -->
+<style>
+@import "https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;700&display=swap";
+
+/* Every rule starts with .c-hero[data-author="SATRUDE"], so it only styles this one section. */
+
+/* Your colours, fonts and sizes */
+.c-hero[data-author="SATRUDE"] {
+  --bg: #f5f1e8;
+  --text: #1c1917;
+  --accent: #16a34a;
+  --on-accent: #111111;
+  --muted: color-mix(in srgb, var(--text) 68%, var(--bg));
+  --card: color-mix(in srgb, var(--text) 7%, var(--bg));
+  --head-font: 'Creepster', cursive;
+  --body-font: 'Inter', sans-serif;
+  --radius: 12px;
+  --space: 1;
+  --size: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: calc(16px * var(--size));
+  line-height: 1.5;
+}
+.c-hero[data-author="SATRUDE"] *,
+.c-hero[data-author="SATRUDE"] *::before,
+.c-hero[data-author="SATRUDE"] *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+.c-hero[data-author="SATRUDE"] .title,
+.c-hero[data-author="SATRUDE"] h1,
+.c-hero[data-author="SATRUDE"] h2,
+.c-hero[data-author="SATRUDE"] h3 {
+  font-family: var(--head-font);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.c-hero[data-author="SATRUDE"] .wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: calc(32px * var(--space));
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: calc(64px * var(--space)) calc(24px + 16px * var(--space));
+}
+.c-hero[data-author="SATRUDE"] .head {
+  display: grid;
+  gap: .7em;
+  align-content: start;
+}
+.c-hero[data-author="SATRUDE"] .kicker {
+  font-size: .8em;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.c-hero[data-author="SATRUDE"] .title {
+  font-size: clamp(1.9em, 5cqi, 3.2em);
+}
+.c-hero[data-author="SATRUDE"] .lede {
+  color: var(--muted);
+  font-size: 1.1em;
+  max-width: 36em;
+}
+.c-hero[data-author="SATRUDE"] .items {
+  display: grid;
+  gap: calc(16px * var(--space));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+}
+.c-hero[data-author="SATRUDE"] .item {
+  background: var(--card);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: calc(22px * var(--space));
+}
+.c-hero[data-author="SATRUDE"] .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: .75em 1.3em;
+  border-radius: calc(var(--radius) * .7);
+}
+.c-hero[data-author="SATRUDE"] .btn.ghost {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* Layout: stacked */
+.c-hero[data-author="SATRUDE"] .head {
+  justify-items: center;
+  text-align: center;
+  max-width: 46em;
+  margin-inline: auto;
+}
+
+/* Hero: a big title and a big lightning bolt */
+.c-hero[data-author="SATRUDE"] .title {
+  font-size: clamp(2.4em, 7.5cqi, 5.2em);
+  line-height: .98;
+}
+.c-hero[data-author="SATRUDE"] .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75em;
+  margin-top: .5em;
+}
+.c-hero[data-author="SATRUDE"] .art {
+  position: relative;
+  min-height: 16em;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 45%, var(--card)), var(--card) 70%);
+}
+.c-hero[data-author="SATRUDE"] .glyph {
+  font-size: 8em;
+  line-height: 1;
+}
+.c-hero[data-author="SATRUDE"] .badge {
+  position: absolute;
+  left: 1em;
+  bottom: 1em;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: .85em;
+  padding: .4em .9em;
+  border-radius: 999px;
+}
+.c-hero[data-author="SATRUDE"] .actions {
+  justify-content: center;
+}
+.c-hero[data-author="SATRUDE"] .items {
+  max-width: 40em;
+  margin-inline: auto;
+}
+
+/* Shadow */
+.c-hero[data-author="SATRUDE"] .item,
+.c-hero[data-author="SATRUDE"] .btn {
+  box-shadow: 0 1px 2px rgb(0 0 0 / .14), 0 14px 32px -10px color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+/* Small screens */
+@container (max-width: 640px) {
+  .c-hero[data-author="SATRUDE"] .wrap {
+    padding-inline: calc(16px + 8px * var(--space));
+  }
+  .c-hero[data-author="SATRUDE"] .items > .item:nth-child(n) {
+    translate: none;
+  }
+}
+</style>
+<section
+  class="c-hero"
+  data-author="SATRUDE"
+  data-name="Philip"
+  data-section="hero"
+  data-heading-font="Creepster"
+  data-body-font="Inter"
+  data-background="#f5f1e8"
+  data-text="#1c1917"
+  data-accent="#16a34a"
+  data-layout="stacked"
+  data-corners="12px"
+  data-spacing="100%"
+  data-text-size="100%"
+  data-effects="shadow">
+  <div class="wrap">
+    <header class="head">
+      <p class="kicker">Est. 1818, Ingolstadt</p>
+      <h1 class="title">Spare parts for the modern monster</h1>
+      <p class="lede">Everything you need to build a creature of your own, from hand-picked parts to lightning by the bolt. Fully tested on the night shift.</p>
+      <div class="actions">
+        <a class="btn" href="#" data-go="shop">Shop the parts</a>
+        <a class="btn ghost" href="#" data-go="lab">Visit the lab</a>
+      </div>
+    </header>
+    <div class="body">
+      <div class="items">
+        <div class="item art">
+          <span class="glyph" aria-hidden="true">⚡</span>
+          <p class="badge">New: lightning by the bolt</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
